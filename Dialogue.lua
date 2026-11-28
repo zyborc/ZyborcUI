@@ -946,8 +946,12 @@ function D:ZoomOut()
     if ok and type(cur) == "number" and not isSecret(cur) and saved > cur then pcall(CameraZoomOut, saved - cur) end
 end
 
+-- Gesprächsarten, die Open kennt (die Vorschau gehört nicht dazu – sie zoomt nie und blendet nichts aus)
+local OPEN_MODES = { gossip = true, greeting = true, detail = true, progress = true, complete = true }
+
 function D:Open(mode)
     if not ns:ModuleEnabled(D) then return end
+    if not OPEN_MODES[mode] then return end
     local f = self:Build()
     self.mode = mode
     self.choice = nil
@@ -1037,7 +1041,7 @@ function D:InteractionOpen()
 end
 
 function D:Hide()
-    if self.mode and self.mode ~= "preview" then self:ZoomOut() end
+    if self.focused or self.savedZoom then self:ZoomOut() end
     if self.frame then
         self.frame:Hide()
         pcall(self.frame.EnableKeyboard, self.frame, false)
@@ -1159,7 +1163,11 @@ function D:Disable()
 end
 
 function D:ApplySettings()
-    if self.frame and self.frame:IsShown() and self.mode then
+    if not (self.frame and self.frame:IsShown() and self.mode) then return end
+    if self.mode == "preview" then
+        self.mode = nil
+        pcall(self.OnLockChanged, self, false)
+    else
         pcall(self.Open, self, self.mode)
     end
 end
