@@ -633,6 +633,198 @@ function SW:HookTextUpdates()
     end
 end
 
+---------------------------------------------------------------------------
+-- Questbuch: Forever zeigt das moderne Quest-Panel in der Weltkarte (QuestMapFrame, gemessen 28.11. – kein
+-- QuestLogFrame). Aufbau laut Bauplan + Blizzards Forever-Quelltext (Gethe/wow-ui-source, Branch forever, 1.60.1):
+--   Liste: QuestScrollFrame (.Background, .BorderFrame{Border,TopDetail,Shadow}, .Edge, .SearchBox, .ScrollBar),
+--     QuestLogCount (Left/Middle/Right). Zeilen kommen aus Pools und werden in QuestLogQuests_Update neu belegt:
+--     headerFramePool = Zonen-Kopf (ListHeaderVisualTemplate: NormalTexture = Balken, CollapseButton, ButtonText),
+--     titleFramePool = Quest (.Text, .HighlightTexture = Glow, .Checkbox{.CheckMark}), objectiveFramePool (.Dash/.Text).
+--   Details: QuestMapFrame.QuestsFrame.DetailsFrame (.Bg, .SealMaterialBG, .BorderFrame, .BackFrame{.BackButton},
+--     .RewardsFrameContainer.RewardsFrame{Top,Bottom,Background,Label}, Abandon/Share/TrackButton),
+--     QuestMapDetailsScrollFrame. Belohnungen: MapQuestInfoRewardsFrame (RewardButtons, XPFrame, MoneyFrame …,
+--     SmallItemButtonTemplate: .Icon/.NameFrame/.Name).
+-- Die Stufenfarben der Quests kommen von Blizzard (C_PlayerInfo.GetContentDifficultyQuestForPlayer, Server) – bleiben.
+---------------------------------------------------------------------------
+
+local QM = {}
+
+local function desat(tex, color)
+    if not (tex and tex.SetDesaturated) then return end
+    ns.Undo.Change(tex, "desat", function(o) o:SetDesaturated(true) end, "desat", function(o) o:SetDesaturated(false) end)
+    if color then K.vertex(tex, color) end
+end
+
+local function questBorder(bf)
+    if not usable(bf) then return end
+    hideTextures(bf)
+    hide(bf.Border)
+    hide(bf.TopDetail)
+    hide(bf.Shadow)
+end
+
+-- Zonen-Kopf ("Feralas"): flacher Balken, Akzent-Schrift, Auf-/Zuklappen in Akzentfarbe
+local function questHeader(h)
+    if not usable(h) or ext(h).qh then return end
+    ext(h).qh = true
+    hide(h.GetNormalTexture and h:GetNormalTexture())
+    hide(h.GetHighlightTexture and h:GetHighlightTexture())
+    hide(h.Background)
+    hide(h.Divider)
+    local bd = backdrop(h, C.bgLight, C.border, 1)
+    styleFont(h.ButtonText or (h.GetFontString and h:GetFontString()), "bold", 12)
+    h:HookScript("OnEnter", function() bd.panel:SetBorderColor(rgba(C.gold)) end)
+    h:HookScript("OnLeave", function() bd.panel:SetBorderColor(rgba(C.border)) end)
+    local cb = h.CollapseButton
+    if usable(cb) then
+        desat(cb.GetNormalTexture and cb:GetNormalTexture(), C.gold)
+        desat(cb.GetPushedTexture and cb:GetPushedTexture(), C.gold)
+        desat(cb.GetHighlightTexture and cb:GetHighlightTexture(), C.gold)
+    end
+end
+
+-- Quest-Zeile: Schrift, Hover/Auswahl als schwache Akzentfläche statt gelbem Glow, Verfolgen-Kästchen in Akzent
+local function questTitle(b)
+    if not usable(b) or ext(b).qt then return end
+    ext(b).qt = true
+    styleFont(b.Text, "text", 12)
+    styleFont(b.TagText, "text", 11)
+    if b.HighlightTexture then K.recolor(b.HighlightTexture, C.gold, 0.10) end
+    local cbx = b.Checkbox
+    if usable(cbx) then
+        for _, r in ipairs({ cbx:GetRegions() }) do
+            if isTexture(r) then desat(r, r == cbx.CheckMark and C.gold or C.textDim) end
+        end
+    end
+end
+
+local function questObjective(o)
+    if not usable(o) or ext(o).qo then return end
+    ext(o).qo = true
+    styleFont(o.Dash, "text", 11)
+    styleFont(o.Text, "text", 11)
+end
+
+-- Belohnungsknöpfe (XP, Geld, Gegenstände): Namensrahmen weg, flache Kachel
+local function rewardButton(b)
+    if not usable(b) or ext(b).qr then return end
+    ext(b).qr = true
+    hide(b.NameFrame)
+    local bd = backdrop(b, { 0, 0, 0, 0.30 }, C.border)
+    bd:ClearAllPoints()
+    if b.Icon then
+        bd:SetPoint("TOPLEFT", b.Icon, "TOPRIGHT", 2, 0)
+        bd:SetPoint("BOTTOMLEFT", b.Icon, "BOTTOMRIGHT", 2, 0)
+        bd:SetPoint("RIGHT", b, "RIGHT", 0, 0)
+    else
+        bd:SetAllPoints(b)
+    end
+    if b.Name then styleFont(b.Name, "text", 11) end
+end
+
+function QM:Rewards()
+    local rf = MapQuestInfoRewardsFrame
+    if not usable(rf) then return end
+    for _, b in ipairs(rf.RewardButtons or {}) do rewardButton(b) end
+    for _, k in ipairs({ "XPFrame", "HonorFrame", "ArtifactXPFrame", "WarModeBonusFrame", "MoneyFrame", "SkillPointFrame" }) do
+        rewardButton(rf[k])
+    end
+    for _, k in ipairs({ "ItemChooseText", "ItemReceiveText", "PlayerTitleText" }) do styleFont(rf[k], "text", 11, C.textDim) end
+end
+
+function QM:List()
+    local sf = QuestScrollFrame
+    if not usable(sf) then return end
+    for _, poolKey in ipairs({ "headerFramePool", "campaignHeaderMinimalFramePool", "covenantCallingsHeaderFramePool" }) do
+        local pool = sf[poolKey]
+        if pool and pool.EnumerateActive then for h in pool:EnumerateActive() do questHeader(h) end end
+    end
+    if sf.titleFramePool then for b in sf.titleFramePool:EnumerateActive() do questTitle(b) end end
+    if sf.objectiveFramePool then for o in sf.objectiveFramePool:EnumerateActive() do questObjective(o) end end
+end
+
+function QM:Details()
+    local qf = QuestMapFrame and QuestMapFrame.QuestsFrame
+    local df = qf and qf.DetailsFrame
+    if not usable(df) then return end
+    if df.Bg then K.recolor(df.Bg, C.bg, 0.96) end
+    hide(df.SealMaterialBG)
+    questBorder(df.BorderFrame)
+    local back = df.BackFrame
+    if usable(back) then
+        hideTextures(back)
+        skinButton(back.BackButton)
+    end
+    for _, k in ipairs({ "AbandonButton", "ShareButton", "TrackButton" }) do
+        local b = df[k]
+        if usable(b) then
+            hideTextures(b, { [b.GetHighlightTexture and b:GetHighlightTexture() or false] = true })
+            skinButton(b)
+        end
+    end
+    local rc = df.RewardsFrameContainer
+    local rf = rc and rc.RewardsFrame
+    if usable(rf) then
+        hide(rf.Top)
+        hide(rf.Bottom)
+        hide(rf.Background)
+        styleFont(rf.Label, "bold", 13, C.gold)
+        local bd = backdrop(rc, C.bgLight, C.border, 2)
+        bd:SetFrameLevel(math.max(0, rf:GetFrameLevel() - 1))
+    end
+    if QuestMapDetailsScrollFrame then skinScrollBar(QuestMapDetailsScrollFrame.ScrollBar) end
+    self:Rewards()
+end
+
+function QM:Frame()
+    local qmf = QuestMapFrame
+    if not usable(qmf) then return end
+    hide(qmf.VerticalSeparator)
+    local sf = QuestScrollFrame
+    if usable(sf) then
+        if sf.Background then K.recolor(sf.Background, C.bg, 0.96) end
+        hide(sf.Edge)
+        questBorder(sf.BorderFrame)
+        if sf.SearchBox then skinEdit(sf.SearchBox) end
+        skinScrollBar(sf.ScrollBar)
+        local c = sf.Contents
+        if c then
+            if c.Separator then hide(c.Separator.Divider) end
+            if c.StoryHeader then
+                hide(c.StoryHeader.Background)
+                hide(c.StoryHeader.Divider)
+                styleFont(c.StoryHeader.Text, "bold", 12, C.gold)
+            end
+        end
+    end
+    local cnt = QuestLogCount
+    if usable(cnt) and not ext(cnt).qc then
+        ext(cnt).qc = true
+        for _, k in ipairs({ "Left", "Middle", "Right" }) do hide(cnt[k]) end
+        backdrop(cnt, { 0, 0, 0, 0.45 }, C.border)
+        styleFont(QuestLogQuestCount, "mono", 11)
+    end
+    self:List()
+    self:Details()
+end
+
+local function runQuest(method)
+    K.inGroup("worldmap", function() pcall(QM[method], QM) end)
+end
+
+local questHooked
+function SW:SkinQuestMap()
+    runQuest("Frame")
+    if questHooked or not QuestMapFrame then return end
+    questHooked = true
+    QuestMapFrame:HookScript("OnShow", function() C_Timer.After(0, function() runQuest("Frame") end) end)
+    if type(QuestLogQuests_Update) == "function" then hooksecurefunc("QuestLogQuests_Update", function() runQuest("List") end) end
+    if type(QuestMapFrame_ShowQuestDetails) == "function" then
+        hooksecurefunc("QuestMapFrame_ShowQuestDetails", function() runQuest("Details") end)
+    end
+    if type(QuestInfo_Display) == "function" then hooksecurefunc("QuestInfo_Display", function() runQuest("Rewards") end) end
+end
+
 local hooked = {}
 local skinNamed
 function skinNamed(group, entry)
@@ -659,6 +851,7 @@ end
 
 local function buildGroup(group)
     for _, entry in ipairs(WINDOWS[group]) do pcall(skinNamed, group, entry) end
+    if group == "worldmap" then pcall(SW.SkinQuestMap, SW) end
     if group == "vendors" then
         SW:HookTextUpdates()
         SW:BrightenTexts()

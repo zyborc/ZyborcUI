@@ -265,3 +265,16 @@ Jedes Fenster einmal öffnen, auf Lesbarkeit und funktionierende Knöpfe achten:
       Kleine Teile (Häkchen, Bildlaufleisten, Reiter) sauber, nichts „ausgefranst“?
 - [ ] Dialog-Modus (NPC ansprechen, Quest annehmen/abgeben): runde Seite mit Schatten, runde Knöpfe, Optionen mit runder
       Hervorhebung, Belohnungen rund (gewählte mit Akzent-Rand), Leertaste halten → Linie füllt sich unten im Knopf.
+
+## Questbuch 0.21.1 (Karte, Quest-Panel rechts – QuestMapFrame)
+- [ ] `/reload` reicht (keine neue Datei). Questie aus. Karte mit `L` öffnen.
+- [ ] Liste: Hintergrund nachtblau ohne Pergament-Rahmen/Filigran, Suchfeld und „Quests: x/40“ flach.
+- [ ] Zonen-Köpfe („Feralas“): flacher Balken mit dünnem Rand, Rand beim Überfahren in Akzentfarbe, „–/+“ in Akzentfarbe,
+      Auf-/Zuklappen geht.
+- [ ] Quests: Stufenfarben wie vorher (Blizzard), Überfahren/Auswahl = schwache Akzentfläche statt gelbem Glow,
+      Verfolgen-Kästchen grau mit Haken in Akzentfarbe, Klick auf Kästchen verfolgt/entfolgt. Ziele lesbar.
+- [ ] Quest anklicken → Details: kein brauner Rahmen oben, „Back“ flach statt rot, Text hell, Überschriften golden.
+- [ ] Belohnungen: „Rewards“ golden auf flacher Fläche, XP/Geld/Gegenstände als dunkle Kacheln neben dem Symbol,
+      Wahl-Belohnung anklickbar. Abandon/Share/Untrack flach.
+- [ ] Bildlauf in Liste und Details: dünne Leiste. Mehrmals öffnen/schließen, Zonen auf-/zuklappen: nichts springt zurück.
+- [ ] `/zyui` → Fenster → Weltkarte aus: Questbuch wieder Blizzard-Optik (ohne /reload).
