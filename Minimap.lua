@@ -21,7 +21,15 @@ local MM = ns:RegisterModule("Minimap", {}, "minimap")
 local HEADER, FOOTER, GAP = 18, 16, 4
 local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local SQUARE_MASK = "Interface\\Buttons\\WHITE8X8"
-local ROUND_MASK = "Textures\\MinimapMask"
+-- Runde Maske: Forever nutzt (wie Retail) den Atlas ui-hud-minimap-frame-generic-mask (Blizzard_Minimap/Camelot/
+-- Minimap.lua, 1.60.1). Die alte Classic-Datei Textures\\MinimapMask gibt es nicht mehr – damit wurde die Karte
+-- unsichtbar und nur der Akzent-Kreis darunter blieb (gemessen 28.11.). Ersatz: Blizzards skalierbare Kreismaske.
+local ROUND_MASKS = { "ui-hud-minimap-frame-generic-mask", "Interface\\Masks\\CircleMaskScalable" }
+local function roundMask(o)
+    for _, m in ipairs(ROUND_MASKS) do
+        if pcall(o.SetMaskTexture, o, m) then return end
+    end
+end
 
 local function opt() return ns.db.minimap end
 local function square() return opt().shape == "square" end
@@ -196,7 +204,7 @@ local GROUPS = {
     end,
     shape = function()
         Undo.Change(Minimap, "mask", function(o) o:SetMaskTexture(SQUARE_MASK) end, "mask",
-            function(o) o:SetMaskTexture(ROUND_MASK) end)
+            roundMask)
         -- Quest-/Gebiets-Ringe sind für eine runde Karte gezeichnet
         for _, m in ipairs({ "SetArchBlobRingScalar", "SetQuestBlobRingScalar", "SetTaskBlobRingScalar" }) do
             if Minimap[m] then

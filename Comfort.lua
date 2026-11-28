@@ -16,6 +16,7 @@ local CF = ns:RegisterModule("Comfort", {})
 
 ns.CHANGELOG = {
     { "0.21.3", {
+        L["Minikarte: Wechsel von eckig auf rund (z. B. in der Einrichtung) ließ die Karte als gelben Kreis zurück – behoben."],
         L["Komfort: „Mouseover-Zauber nur in Gruppen“ – allein landen Buffs nicht mehr auf dir, nur weil die Maus auf deinem Charakter ruht. Veraltete Hinweise in den Einstellungen korrigiert."],
     } },
     { "0.21.2", {
