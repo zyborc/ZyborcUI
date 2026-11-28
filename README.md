@@ -1,85 +1,78 @@
 # ZyborcUI
 
-Komplette Oberfläche für **World of Warcraft: Forever** (Client 1.60, `Interface 16001`): Einheiten-,
-Gruppen-, Schlachtzugs-, Fokus- und Boss-Rahmen, Namensplaketten, Chat, Taschen, Minikarte, Tooltips
-und eingekleidete Blizzard-Fenster – in einem ruhigen Nachtblau mit Akzentfarbe, runden Fenstern und
-Mono-Schrift für Zahlen. Alles lässt sich unter `/zyui` einstellen, ohne `/reload`.
+**A complete, calm interface for World of Warcraft: Forever.** Unit frames, party and raid frames with click
+casting, nameplates, a modern chat window, sorted bags and restyled Blizzard windows – night blue, one accent colour,
+rounded windows, monospaced numbers. Set up in one window, every change applies instantly.
 
-*English below.*
+![Combat](docs/images/combat.jpg)
 
-## Installation
+**[Guide](docs/GUIDE.md)** · **[All settings](docs/OPTIONS.md)** · **[Anleitung (Deutsch)](docs/ANLEITUNG.md)** ·
+[CurseForge](https://www.curseforge.com/wow/addons/zyborcui) · [Releases](https://github.com/zyborc/ZyborcUI/releases) ·
+[Report a bug](https://github.com/zyborc/ZyborcUI/issues)
 
-1. Über den **CurseForge-Client** (Spiel auf *World of Warcraft* → *Forever* stellen) oder unter
-   [**Releases**](https://github.com/zyborc/ZyborcUI/releases) die neueste `ZyborcUI-vX.Y.Z.zip` laden.
-2. Entpacken nach `World of Warcraft/_forever_/Interface/AddOns/`.
-   Danach muss es `…/AddOns/ZyborcUI/ZyborcUI.toc` geben.
-3. Spiel (neu) starten. Beim ersten Start führt ein **Einrichtungs-Assistent** durch Layout, Größe,
-   Akzentfarbe und Porträts.
+## Why ZyborcUI
 
-> Nicht den grünen „Code → Download ZIP“-Knopf nehmen: der Ordner heißt dann `ZyborcUI-main`
-> und WoW lädt ihn nicht.
+- **Made for WoW Forever.** Forever hides many combat values from addons ("secret values"). ZyborcUI never calculates
+  with them – it hands them to Blizzard's own bars, texts, timers and aura containers. Health, auras and cast bars
+  stay correct in combat, without errors.
+- **One addon instead of ten.** Frames, nameplates, chat, bags, minimap, tooltips, menus and windows share one look.
+- **Everything live.** Profiles, layouts, accent colour, modules – switch them without a loading screen.
+- **Modular.** Every part can be turned off on its own, and ZyborcUI steps aside for chat replacements like
+  Chattynator or Prat.
 
-## Was drin ist
+## What's inside
 
-| Bereich | Inhalt |
+| | |
 |---|---|
-| Einheitenrahmen | Eigen-, Ziel-, Ziel-des-Ziels-, Fokus- und Boss-Rahmen, Porträts (3D, 2D, Klassensymbol), Zauberleisten, eingehende Heilung und Schilde, Elite-/Rare-Kennzeichnung |
-| Gruppe & Schlachtzug | Gruppen- und Schlachtzugsrahmen mit Reichweite, Debuffs und **Klick-Zauber** (Belegungen per Drag aus dem Zauberbuch) |
-| Auren | Buffs und Debuffs über den Rahmen – auch im Kampf 1:1, über Blizzards eigene Aura-Anzeige |
-| Namensplaketten | eigener Stil, Execute-Tönung, Zauberleiste, eigene Debuffs, Quest-Markierung, Bedrohung in Gruppen |
-| Chat | eigenes Chatfenster mit frei einstellbaren Reitern, Flüsterfenster (Messenger-Stil), Links kopieren, Eingabeverlauf |
-| Fenster | Charakter, Taschen (sortiert nach Art, eigene Abschnitte), Zauberbuch, Händler, Post, Karte, Menüs, Dialoge, Tooltips … im selben Stil |
-| Leisten | Aktionsknöpfe (Kachel/Minimal), Cooldown-Manager, Erfahrung/Ruf, Mikromenü, Taschenleiste, Infoleiste, Kampfleiste (Kampfzeit, Pull-Countdown, Boss) |
-| Komfort | Dialog-Modus für Quests und Gespräche, Layouts, Profile (auch je Spezialisierung), Import/Export, Raster und Einrasten beim Verschieben, Automatik (Graues verkaufen, reparieren, …) |
+| ![Settings](docs/images/settings.jpg) | **Settings window** (`/zyui`) – search with Ctrl+F, an explanation under every option, accent colours, reset per page, setup wizard on first start. |
+| ![Layouts](docs/images/layouts.jpg) | **Layouts and profiles** – ready-made arrangements with a live preview, your own layouts, profiles per character and per specialization, import/export as text. |
+| ![Bags](docs/images/bags.jpg) | **Bags** – the combined bag sorted into sections (quest items, sets, gear, potions, food, ores …), your own sections, reagent bag included, free slots as one field. |
+| ![Raid](docs/images/raid.jpg) | **Raid frames** – up to 40 players by group or by role, range fading, dispellable debuffs, click casting. |
+| ![Party](docs/images/party.jpg) | **Party frames** – role icons, power bars, "missing health" text for healers, dark mode with class-coloured names. |
+| ![Loot](docs/images/loot.jpg) | **Loot, tooltips, nameplates** – flat loot window, tooltips with item level and the unit's target, nameplates with execute range, cast bar and quest progress. |
 
-Jedes Teil ist ein Modul und lässt sich einzeln abschalten.
+Plus: focus and boss frames, combat bar (combat time, best time per boss, pull timer), flight bar with remaining
+time, dialogue mode for quests and gossip, minimap with addon-button drawer, info bar, whisper window, key binding
+mode, movable Blizzard windows, grid and snapping, vendor automation, AFK screen.
 
-## Bedienung
+![Overview](docs/images/overview.jpg)
 
-- **`/zyui`** öffnet die Einstellungen (Strg+F sucht), `/zyui <Begriff>` springt direkt zu einer Option.
-- **`/zyui unlock`** / **`/zyui lock`** – Rahmen verschieben (auch über Blizzards Bearbeitungsmodus).
-- `/zyui setup` startet die Einrichtung erneut, `/zyui status` zeigt Version und Fehlerprotokoll.
-- `/fui` funktioniert weiterhin (alter Name *ForeverUI*).
+## Install
 
-## WoW Forever und „secret values“
+1. With the **CurseForge app** (game: *World of Warcraft → Forever*), or download the newest
+   `ZyborcUI-vX.Y.Z-forever.zip` from [Releases](https://github.com/zyborc/ZyborcUI/releases).
+2. Extract to `World of Warcraft/_forever_/Interface/AddOns/` – you need `…/AddOns/ZyborcUI/ZyborcUI.toc`.
+   *(Don't use GitHub's green "Code → Download ZIP": the folder would be called `ZyborcUI-main` and WoW ignores it.)*
+3. Start the game – the setup wizard opens on the first login.
 
-Forever versteckt im Kampf viele Werte vor Addons (Leben, Mana, Auren, Zauberzeiten). ZyborcUI rechnet
-nie damit, sondern reicht sie nur an Blizzards eigene Anzeige-Elemente weiter (Balken, Texte, Timer,
-Aura-Container). Darum stimmen Leben, Auren und Zauberleisten auch im Kampf.
+## Commands
 
-## Fehler melden
+`/zyui` settings · `/zyui <term>` search · `/zyui setup` wizard · `/zyui unlock` / `lock` move frames ·
+`/zyui reset` positions · `/zyui kb` key bindings · `/zyui w` whispers · `/zyui pull 10` pull timer ·
+`/zyui status` version and error log. `/fui` works as well (former name *ForeverUI*). Full list in the [guide](docs/GUIDE.md#15-commands).
 
-Bitte als [Issue](https://github.com/zyborc/ZyborcUI/issues) mit Text aus `/zyui status` und – falls
-vorhanden – der Lua-Fehlermeldung (`/console scriptErrors 1`).
+## Status
+
+Played daily on WoW Forever (open world, dungeons). Less tested so far: raid frames in a full raid, boss frames in
+real encounters, click casting in larger groups – feedback is very welcome. Details in the
+[guide](docs/GUIDE.md#17-status-what-is-tested).
 
 ---
 
-## English
+## Deutsch
 
-A complete interface for **World of Warcraft: Forever**: unit, party, raid, focus and boss frames,
-nameplates, chat, bags, minimap, tooltips and restyled Blizzard windows – calm night blue with an accent
-colour, rounded windows and monospaced numbers. Everything is configured under `/zyui`, no `/reload` needed.
+**Eine komplette, ruhige Oberfläche für WoW Forever:** Einheiten-, Gruppen- und Schlachtzugsrahmen mit
+Klick-Zauber, Namensplaketten, modernes Chatfenster, sortierte Taschen und eingekleidete Blizzard-Fenster – in
+Nachtblau mit einer Akzentfarbe. Eingestellt wird alles unter `/zyui`, jede Änderung wirkt sofort.
 
-**Install:** via the CurseForge app (set the game to *Forever*) or download `ZyborcUI-vX.Y.Z.zip` from
-[Releases](https://github.com/zyborc/ZyborcUI/releases) and extract it to
-`World of Warcraft/_forever_/Interface/AddOns/`. A setup wizard runs on first start.
+Installation über den CurseForge-Client (Spiel auf *Forever*) oder die ZIP unter
+[Releases](https://github.com/zyborc/ZyborcUI/releases) nach `…/_forever_/Interface/AddOns/` entpacken.
+Beim ersten Start hilft die Einrichtung. Alles Weitere: **[Anleitung](docs/ANLEITUNG.md)** ·
+**[Alle Einstellungen](docs/OPTIONEN.md)**.
 
-**Features:** unit frames with portraits, cast bars, heal prediction and absorbs · party/raid frames with
-click casting · auras shown 1:1 even in combat · nameplates · custom chat window with configurable tabs
-and a messenger-style whisper window · bags sorted by type · restyled character, spellbook, vendor, mail,
-map windows, menus and tooltips · action bar and cooldown manager styling · info bar and combat bar ·
-quest dialogue mode · layouts, profiles (per spec), import/export. Every part is a module you can turn off.
-
-**Commands:** `/zyui` (settings, Ctrl+F to search), `/zyui unlock` / `lock`, `/zyui setup`, `/zyui status`.
-`/fui` still works (former name *ForeverUI*).
-
-**Secret values:** Forever hides many combat values from addons. ZyborcUI never computes with them; it
-only passes them to Blizzard's own widgets, so health, auras and cast bars stay correct in combat.
-
-## Lizenz / License
+## License
 
 Copyright (C) 2026 zyborc – [GPL-3.0](LICENSE).
 
-Mitgeliefert / bundled:
-- Noto Sans, Noto Sans Mono – SIL Open Font License 1.1 ([Fonts/OFL.txt](Fonts/OFL.txt))
-- Flugzeiten aus [InFlight](https://github.com/LudiusMaximus/InFlight) – MIT ([Licenses/InFlight-LICENSE.txt](Licenses/InFlight-LICENSE.txt))
+Bundled: Noto Sans / Noto Sans Mono – SIL Open Font License 1.1 ([Fonts/OFL.txt](Fonts/OFL.txt)) ·
+flight times from [InFlight](https://github.com/LudiusMaximus/InFlight) – MIT ([Licenses/InFlight-LICENSE.txt](Licenses/InFlight-LICENSE.txt)).
