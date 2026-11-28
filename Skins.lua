@@ -543,13 +543,31 @@ function Skins:SkinCharacter()
         end
     end
     layoutModeTabs()
-    -- Reiter oben in der rechten Hälfte (Werte/Titel/Sets)
+    -- Reiter oben in der rechten Hälfte (Werte/Titel/Sets). Forever-Vorlage (PaperDollSidebarTabTemplate, Quelltext
+    -- 1.60.1): .Icon + namenloser Ring (Atlas UI-Character-Info-StatTab) + CheckedTexture (…-Selected). Titel und Sets
+    -- nehmen ihr Symbol aus einem Sammelbild (PaperDollSidebarTabs) mit eigenem Ausschnitt → Ausschnitt NICHT
+    -- überschreiben (sonst zerschnittene Symbole, gesehen 28.11.); nur das Porträt (Reiter 1) wird beschnitten.
     for i = 1, 4 do
         local tab = _G["PaperDollSidebarTab" .. i]
-        if tab then
+        if tab and not ext(tab).sideBd then
+            for _, r in ipairs({ tab:GetRegions() }) do
+                if r ~= tab.Icon and r.IsObjectType and r:IsObjectType("Texture") then hide(r) end
+            end
+            hide(tab.GetCheckedTexture and tab:GetCheckedTexture())
             hide(tab.TabBg)
-            ext(tab).sideBd = backdrop(tab, C.bgLight, C.border, 1)
-            texCoord(tab.Icon, 0.08, 0.92, 0.08, 0.92)
+            local bd = backdrop(tab, C.bgLight, C.border, 0)
+            ext(tab).sideBd = bd
+            if tab.Icon then
+                repoint(tab.Icon, function(o)
+                    o:SetPoint("TOPLEFT", tab, "TOPLEFT", 3, -3)
+                    o:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -3, 3)
+                end)
+            end
+            tab:HookScript("OnEnter", function(self) bd.panel:SetBorderColor(rgba(C.gold)) end)
+            tab:HookScript("OnLeave", function(self)
+                local okC, checked = pcall(self.GetChecked, self)
+                bd.panel:SetBorderColor(rgba((okC and checked) and C.gold or C.border))
+            end)
         end
     end
     self:SkinStats()
@@ -581,8 +599,8 @@ function Skins:SkinStats()
         local tab = _G["PaperDollSidebarTab" .. i]
         local e = tab and extras[tab]
         if e and e.sideBd then
-            local okH, hidden = pcall(function() return tab.Hider and tab.Hider:IsShown() end)
-            e.sideBd.panel:SetBorderColor(rgba((okH and not hidden) and C.gold or C.border))
+            local okC, checked = pcall(tab.GetChecked, tab)
+            e.sideBd.panel:SetBorderColor(rgba((okC and checked) and C.gold or C.border))
         end
     end
 end

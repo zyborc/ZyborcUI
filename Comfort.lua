@@ -15,6 +15,9 @@ local CF = ns:RegisterModule("Comfort", {})
 ---------------------------------------------------------------------------
 
 ns.CHANGELOG = {
+    { "0.21.2", {
+        L["Charakterfenster: Reiter für Titel und Ausrüstungssets zeigen wieder ihr richtiges Symbol, Blizzards Ring ist weg, der gewählte Reiter hat einen Rand in Akzentfarbe."],
+    } },
     { "0.21.1", {
         L["Questbuch (Karte, L): Zonen-Köpfe als flache Balken, Quests ohne gelben Glow, Verfolgen-Kästchen in Akzentfarbe, Details ohne Pergament-Rahmen, Belohnungen als Kacheln, Knöpfe flach."],
         L["Weltkarte: Navigationsleiste (Welt › Kontinent › Zone) flach mit schlichten Trennern, Quest-Überschriften in der ZyborcUI-Schrift."],
