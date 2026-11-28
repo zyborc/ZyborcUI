@@ -70,6 +70,12 @@ Installation über den CurseForge-Client (Spiel auf *Forever*) oder die ZIP unte
 Beim ersten Start hilft die Einrichtung. Alles Weitere: **[Anleitung](docs/ANLEITUNG.md)** ·
 **[Alle Einstellungen](docs/OPTIONEN.md)**.
 
+## Made with Claude Code
+
+ZyborcUI is designed and played by zyborc and built together with [Claude Code](https://claude.com/claude-code),
+Anthropic's AI coding assistant – from measuring what WoW Forever's secret values allow, to the code, the settings
+window and the docs. *ZyborcUI wird mit Claude Code entwickelt.*
+
 ## License
 
 Copyright (C) 2026 zyborc – [GPL-3.0](LICENSE).

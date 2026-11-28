@@ -92,4 +92,9 @@ ZyborcUI is played daily on WoW Forever (open world, dungeons). Less tested so f
 frames in real encounters, click casting in larger groups. Found a bug or have an idea? Open an issue on
 **[GitHub](https://github.com/zyborc/ZyborcUI/issues)** – the error log under *System → Info* has a copy button.
 
+## Made with Claude Code
+
+ZyborcUI is designed and played by zyborc and built together with **Claude Code**, Anthropic's AI coding assistant –
+from measuring what WoW Forever's secret values allow, to the code, the settings window and these docs.
+
 *Open source (GPL-3.0). Formerly ForeverUI. English and German client.*
