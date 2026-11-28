@@ -15,6 +15,9 @@ local CF = ns:RegisterModule("Comfort", {})
 ---------------------------------------------------------------------------
 
 ns.CHANGELOG = {
+    { "0.21.3", {
+        L["Komfort: „Mouseover-Zauber nur in Gruppen“ – allein landen Buffs nicht mehr auf dir, nur weil die Maus auf deinem Charakter ruht. Veraltete Hinweise in den Einstellungen korrigiert."],
+    } },
     { "0.21.2", {
         L["Charakterfenster: Reiter für Titel und Ausrüstungssets zeigen wieder ihr richtiges Symbol, Blizzards Ring ist weg, der gewählte Reiter hat einen Rand in Akzentfarbe."],
     } },
@@ -535,17 +538,44 @@ function CF:ResetWindowPositions()
     ns.db.winpos = {}
 end
 
+---------------------------------------------------------------------------
+-- Mouseover-Zauber nur in Gruppen (Blizzard-CVar enableMouseoverCast). Ist er allein an, landet jeder Buff auf dir,
+-- sobald der Mauszeiger auf deinem Charakter oder Eigenrahmen ruht – trotz anderem Ziel (gemessen 28.11.).
+-- Nur wenn die Option an ist; der Wert davor wird gemerkt (global) und beim Ausschalten zurückgesetzt.
+---------------------------------------------------------------------------
+
+function CF:UpdateMouseoverCast()
+    local c, g = ns.db.comfort, ns.global
+    if not c.mouseoverGroupOnly then
+        if g.mouseoverOrig ~= nil then
+            local orig = g.mouseoverOrig
+            g.mouseoverOrig = nil
+            ns:AfterCombat("mouseoverCast", function() pcall(SetCVar, "enableMouseoverCast", orig) end)
+        end
+        return
+    end
+    if g.mouseoverOrig == nil then g.mouseoverOrig = GetCVar("enableMouseoverCast") or "0" end
+    local want = IsInGroup() and "1" or "0"
+    ns:AfterCombat("mouseoverCast", function()
+        if GetCVar("enableMouseoverCast") ~= want then pcall(SetCVar, "enableMouseoverCast", want) end
+    end)
+end
+
 function CF:Init()
     if not self.ev then
         local ev = CreateFrame("Frame")
         for _, e in ipairs({ "PLAYER_SPECIALIZATION_CHANGED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_REGEN_DISABLED",
-                "TRAIT_CONFIG_UPDATED" }) do
+                "TRAIT_CONFIG_UPDATED", "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD" }) do
             pcall(ev.RegisterEvent, ev, e)
         end
         local pending
         ev:SetScript("OnEvent", function(_, event, unit)
             if event == "PLAYER_REGEN_DISABLED" then
                 if CF.kbActive then CF:SetKeybindMode(false) end
+                return
+            end
+            if event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
+                CF:UpdateMouseoverCast()
                 return
             end
             if event == "PLAYER_SPECIALIZATION_CHANGED" and unit and unit ~= "player" then return end
@@ -574,4 +604,5 @@ function CF:ApplySettings()
     if not InCombatLockdown() then ns:Try("comfort.windows", self.HookWindows, self) end
     self:MinimapButton()
     self:ShowGrid(not ns:Locked())
+    self:UpdateMouseoverCast()
 end

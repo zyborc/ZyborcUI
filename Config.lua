@@ -919,6 +919,7 @@ local function buildPages()
                 check("auto.repair", L["Beim Händler automatisch reparieren"]),
                 check("auto.guildRepair", L["… zuerst aus der Gildenbank"]),
                 check("auto.fastLoot", L["Schnelles Plündern"], L["Nur wenn automatisches Plündern ohnehin greift (Blizzard-Einstellung bzw. Taste)."]),
+                check("comfort.mouseoverGroupOnly", L["Mouseover-Zauber nur in Gruppen"], L["Schaltet Blizzards „Mouseover-Zauber“ in Gruppen an und allein aus. Allein landen Buffs sonst auf dir, sobald die Maus auf deinem Charakter oder Eigenrahmen ruht. Wechsel nach dem Kampf; beim Ausschalten gilt wieder deine vorherige Einstellung."]),
                 check("auto.afk", L["AFK-Bildschirm"], L["Kamera dreht langsam, Name und Uhr unten. Klick, Bewegung oder Kampf beendet ihn."]),
             },
         },
