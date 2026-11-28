@@ -17,6 +17,7 @@ local CF = ns:RegisterModule("Comfort", {})
 ns.CHANGELOG = {
     { "0.21.0", {
         L["Neuer Name: ZyborcUI (vorher ForeverUI). Befehl /zyui, /fui geht weiter. Einstellungen werden übernommen."],
+        L["Fehlerbehebung: Rechtsklick auf die Dialog-Vorschau im Bearbeitungsmodus zoomte die Kamera heran und blendete die Oberfläche aus."],
     } },
     { "0.20.0", {
         L["Dialog-Modus im neuen Stil: runde Seite mit Schatten, runde Knöpfe und Belohnungen, Leertaste-halten als Linie im Knopf."],
