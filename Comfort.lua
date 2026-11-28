@@ -17,6 +17,7 @@ local CF = ns:RegisterModule("Comfort", {})
 ns.CHANGELOG = {
     { "0.21.1", {
         L["Questbuch (Karte, L): Zonen-Köpfe als flache Balken, Quests ohne gelben Glow, Verfolgen-Kästchen in Akzentfarbe, Details ohne Pergament-Rahmen, Belohnungen als Kacheln, Knöpfe flach."],
+        L["Weltkarte: Navigationsleiste (Welt › Kontinent › Zone) flach mit schlichten Trennern, Quest-Überschriften in der ZyborcUI-Schrift."],
     } },
     { "0.21.0", {
         L["Neuer Name: ZyborcUI (vorher ForeverUI). Befehl /zyui, /fui geht weiter. Einstellungen werden übernommen."],

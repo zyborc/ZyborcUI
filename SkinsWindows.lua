@@ -806,6 +806,56 @@ function QM:Frame()
     end
     self:List()
     self:Details()
+    self:Heads()
+    self:NavBar()
+end
+
+-- Überschriften der Quest-Details (QuestInfo, auch im Quest-Dialog): Noto Sans statt Blizzards Zierschrift.
+-- Farbe kommt aus brightenFont (HEADLINES → Akzent).
+local QUEST_HEADS = { QuestInfoTitleHeader = 15, QuestInfoDescriptionHeader = 13, QuestInfoObjectivesHeader = 13,
+    QuestInfoRewardsHeader = 13 }
+function QM:Heads()
+    for name, size in pairs(QUEST_HEADS) do
+        local fs = _G[name]
+        if fs then styleFont(fs, "bold", size) end
+    end
+end
+
+-- Navigationsleiste der Karte (World › Kalimdor › Feralas; NavBarTemplate/NavButtonTemplate, Forever-Quelltext):
+-- Balken-Kacheln (CS_HelpTextures_Tile), Pfeilformen (.arrowUp/.arrowDown), .selected → weg; flacher Balken,
+-- Trenner als "›", Aufklapp-Dreieck (.MenuArrowButton.Art) gedämpft. Knöpfe entstehen in NavBar_AddButton.
+local function navButton(b)
+    if not usable(b) or ext(b).nav then return end
+    ext(b).nav = true
+    for _, r in ipairs({ b:GetRegions() }) do
+        if isTexture(r) and r ~= b:GetHighlightTexture() then hide(r) end
+    end
+    hide(b:GetNormalTexture())
+    hide(b:GetPushedTexture())
+    local hl = b:GetHighlightTexture()
+    if hl then K.recolor(hl, C.gold, 0.10) end
+    styleFont(b.text or b:GetFontString(), "bold", 12)
+    local sep = own(W.Text(b, "bold", 14, nil, C.textDim))
+    sep:SetPoint("LEFT", b, "RIGHT", 3, 0)
+    sep:SetText("›")
+    local mb = b.MenuArrowButton
+    if usable(mb) and mb.Art then desat(mb.Art, C.textDim) end
+end
+
+function QM:NavBar()
+    local nb = WorldMapFrame and WorldMapFrame.NavBar
+    if not usable(nb) then return end
+    if not ext(nb).nav then
+        ext(nb).nav = true
+        hideTextures(nb)
+        if nb.overlay then hideTextures(nb.overlay) end
+        backdrop(nb, C.bgLight, C.border, 0)
+    end
+    navButton(nb.home or nb.homeButton)
+    if usable(nb.overflow) then desat(nb.overflow:GetNormalTexture(), C.textDim) end
+    for _, list in ipairs({ nb.navList or {}, nb.freeList or {} }) do
+        for _, b in ipairs(list) do navButton(b) end
+    end
 end
 
 local function runQuest(method)
@@ -822,7 +872,17 @@ function SW:SkinQuestMap()
     if type(QuestMapFrame_ShowQuestDetails) == "function" then
         hooksecurefunc("QuestMapFrame_ShowQuestDetails", function() runQuest("Details") end)
     end
-    if type(QuestInfo_Display) == "function" then hooksecurefunc("QuestInfo_Display", function() runQuest("Rewards") end) end
+    if type(QuestInfo_Display) == "function" then
+        hooksecurefunc("QuestInfo_Display", function() runQuest("Rewards"); runQuest("Heads") end)
+    end
+    if type(NavBar_AddButton) == "function" then
+        hooksecurefunc("NavBar_AddButton", function(bar)
+            if WorldMapFrame and bar == WorldMapFrame.NavBar then runQuest("NavBar") end
+        end)
+    end
+    if WorldMapFrame then
+        WorldMapFrame:HookScript("OnShow", function() C_Timer.After(0, function() runQuest("NavBar") end) end)
+    end
 end
 
 local hooked = {}

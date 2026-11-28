@@ -277,4 +277,6 @@ Jedes Fenster einmal öffnen, auf Lesbarkeit und funktionierende Knöpfe achten:
 - [ ] Belohnungen: „Rewards“ golden auf flacher Fläche, XP/Geld/Gegenstände als dunkle Kacheln neben dem Symbol,
       Wahl-Belohnung anklickbar. Abandon/Share/Untrack flach.
 - [ ] Bildlauf in Liste und Details: dünne Leiste. Mehrmals öffnen/schließen, Zonen auf-/zuklappen: nichts springt zurück.
+- [ ] Navigationsleiste oben (World › Kalimdor › Feralas): flacher Balken, Trenner „›“, Klick auf Stufe und ▼-Auswahl gehen,
+      beim Wechseln der Zone kommen neue Stufen gleich im Stil. Überschriften in den Details in Noto Sans (auch im Quest-Dialog).
 - [ ] `/zyui` → Fenster → Weltkarte aus: Questbuch wieder Blizzard-Optik (ohne /reload).
