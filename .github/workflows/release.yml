@@ -1,0 +1,24 @@
+# Bei jedem Tag "v*" baut der BigWigs-Packager die ZIP (Ordner ZyborcUI/) und lädt sie zu GitHub-Releases
+# und CurseForge hoch. Tags mit "alpha"/"beta" im Namen werden dort als Alpha/Beta markiert, sonst Release.
+# Benötigt das Repo-Secret CF_API_KEY (CurseForge → Konto → API Tokens).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: BigWigsMods/packager@v2
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

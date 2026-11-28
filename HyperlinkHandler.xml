@@ -1,0 +1,15 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <!-- ZyborcUI: Link-Klicks im eigenen Chatfenster laufen über Blizzards eigenen Klick-Code (ChatFrameTemplate,
+       OnHyperlinkClick bleibt Blizzards Methode, also nicht "tainted"). Unsere Zeilen reichen Klicks per
+       SetHyperlinkPropagateToParent hierher. Idee aus Chattynator (HyperlinkHandler.xml). Eigene OnLoad/OnUpdate
+       ersetzen die des Chatfensters: keine Ereignisse, kein Text, nur Klicks. -->
+  <ScrollingMessageFrame name="ZyborcUIHyperlinkHandler" inherits="ChatFrameTemplate" parent="UIParent" hyperlinksEnabled="true">
+    <Scripts>
+      <OnLoad>
+        self:Show()
+        self.editBox = ChatFrame1EditBox
+      </OnLoad>
+      <OnUpdate></OnUpdate>
+    </Scripts>
+  </ScrollingMessageFrame>
+</Ui>

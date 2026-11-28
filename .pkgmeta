@@ -1,0 +1,6 @@
+package-as: ZyborcUI
+
+ignore:
+  - ROADMAP.md
+  - TESTPLAN.md
+  - Branding

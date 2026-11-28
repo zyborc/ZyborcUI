@@ -1,0 +1,45 @@
+## Interface: 16001
+## Title: ZyborcUI
+## Notes: Unified interface for WoW Forever (unit, party, raid, focus and boss frames with click casting, auras, bars, windows, tooltips, menus, minimap, chat, info bar, profiles). /zyui
+## Notes-deDE: Einheitliche Oberfläche für WoW Forever (Einheiten-, Gruppen-, Schlachtzugs-, Fokus- und Boss-Rahmen mit Klick-Zauber, Auren, Leisten, Fenster, Tooltips, Menüs, Minikarte, Chat, Infoleiste, Profile). /zyui
+## Author: Alex (zyborc)
+## X-Website: https://github.com/zyborc/ZyborcUI
+## X-License: GPL-3.0
+## Version: 0.21.0
+## SavedVariables: ZyborcUIDB
+## IconTexture: Interface\Icons\INV_Misc_Gear_01
+## AddonCompartmentFunc: ZyborcUI_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: ZyborcUI_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: ZyborcUI_OnAddonCompartmentLeave
+
+Locale.lua
+Theme.lua
+Core.lua
+Widgets.lua
+ConfigKit.lua
+UnitFrames.lua
+CastBar.lua
+Auras.lua
+ClickCast.lua
+GroupFrames.lua
+RaidFrames.lua
+BossFrames.lua
+Nameplates.lua
+FlightData.lua
+CombatBar.lua
+Dialogue.lua
+Skins.lua
+Bags.lua
+SkinsWindows.lua
+SkinsUI.lua
+Tooltip.lua
+Menus.lua
+Minimap.lua
+Chat.lua
+HyperlinkHandler.xml
+ChatWindow.lua
+InfoBar.lua
+Automation.lua
+Comfort.lua
+Layouts.lua
+Config.lua
