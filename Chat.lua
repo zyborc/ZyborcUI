@@ -716,8 +716,35 @@ local function setAvatar(tex, class, bnet)
     end
 end
 
+-- Battle.net: bnetIDAccount (arg13) und der Name (|K…|k-Platzhalter) gelten NUR für die laufende Sitzung – nach einem
+-- Neustart zeigen sie auf einen anderen Freund (gesehen 29.11.: falscher Name, Antwort wäre beim Falschen gelandet).
+-- Dauerhaft ist das BattleTag ("Name#1234"): Schlüssel und gespeicherter Name daraus, Kennung je Sitzung neu suchen.
+local function bnAccount(bnetID)
+    if not (bnetID and C_BattleNet and C_BattleNet.GetAccountInfoByID) then return nil end
+    local ok, info = pcall(C_BattleNet.GetAccountInfoByID, bnetID)
+    return ok and type(info) == "table" and info or nil
+end
+local function bnTag(bnetID)
+    local info = bnAccount(bnetID)
+    return info and plain(info.battleTag) and info.battleTag ~= "" and info.battleTag or nil
+end
+-- aktuelle Kennung zu einem BattleTag (Freundesliste dieser Sitzung)
+local function bnIDForTag(tag)
+    if not (tag and C_BattleNet and C_BattleNet.GetFriendAccountInfo and BNGetNumFriends) then return nil end
+    local ok, n = pcall(BNGetNumFriends)
+    for i = 1, (ok and tonumber(n) or 0) do
+        local ok2, info = pcall(C_BattleNet.GetFriendAccountInfo, i)
+        if ok2 and type(info) == "table" and info.battleTag == tag then return info.bnetAccountID end
+    end
+    return nil
+end
+MS.BNIDForTag = bnIDForTag
+
 local function convKey(name, bnetID)
-    if bnetID then return "bn:" .. tostring(bnetID) end
+    if bnetID then
+        local tag = bnTag(bnetID)
+        return tag and ("bt:" .. tag) or ("bn:" .. tostring(bnetID))
+    end
     return "p:" .. tostring(name)
 end
 
@@ -727,11 +754,17 @@ function MS:Add(name, text, me, guid, bnetID)
     local s = store()
     local key = convKey(name, bnetID)
     local c = s.convs[key]
+    local tag = bnetID and key:sub(1, 3) == "bt:" and key:sub(4) or nil
     if not c then
-        c = { key = key, name = name, bnet = bnetID, msgs = {}, unread = 0 }
+        c = { key = key, name = tag and tag:match("^[^#]+") or name, bnet = bnetID, tag = tag, msgs = {}, unread = 0 }
         s.convs[key] = c
     end
-    if plain(name) then c.name = name end
+    if bnetID then
+        c.bnet, c.tag = bnetID, tag or c.tag
+        if c.tag then c.name = c.tag:match("^[^#]+") or c.tag end   -- nie den |K…|k-Platzhalter speichern
+    elseif plain(name) then
+        c.name = name
+    end
     if guid and GetPlayerInfoByGUID then
         local ok, _, class = pcall(GetPlayerInfoByGUID, guid)
         if ok and type(class) == "string" and not isSecret(class) then c.class = class end
@@ -1052,7 +1085,14 @@ function MS:Send(text)
     local c = self.active and store().convs[self.active]
     if not c then return end
     if c.bnet and BNSendWhisper then
-        pcall(BNSendWhisper, c.bnet, text)
+        -- Kennung aus einer früheren Sitzung wäre ein anderer Freund → nur über das BattleTag senden
+        local id = c.tag and bnIDForTag(c.tag)
+        if not id then
+            ns:Print(L["Dieser Battle.net-Freund ist gerade nicht erreichbar – Antwort nicht gesendet."])
+            return
+        end
+        c.bnet = id
+        pcall(BNSendWhisper, id, text)
     elseif c.name then
         local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
         pcall(send, text, "WHISPER", nil, c.name)
@@ -1132,7 +1172,16 @@ end
 
 local function displayName(c)
     local n = c.name or "?"
-    if not c.bnet then n = Ambiguate and Ambiguate(n, "short") or n end
+    if c.bnet then
+        -- alte Gespräche ohne BattleTag: gespeicherter Name ist ein Sitzungs-Platzhalter → nicht anzeigen
+        if not c.tag then n = L["Battle.net-Freund (alt)"] end
+        -- in dieser Sitzung: Blizzards Anzeigename (Echtname bzw. BattleTag, wie in der Freundesliste)
+        local id = c.tag and bnIDForTag(c.tag)
+        local info = id and bnAccount(id)
+        if info and info.accountName then n = info.accountName end
+    else
+        n = Ambiguate and Ambiguate(n, "short") or n
+    end
     local cc = c.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[c.class]
     if cc then return string.format("|cff%02x%02x%02x%s|r", cc.r * 255, cc.g * 255, cc.b * 255, n) end
     return n

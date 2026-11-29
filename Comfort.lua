@@ -16,6 +16,7 @@ local CF = ns:RegisterModule("Comfort", {})
 
 ns.CHANGELOG = {
     { "0.21.4", {
+        L["Flüsterfenster: Battle.net-Gespräche zeigen nach einem Neustart nicht mehr den Namen eines anderen Freundes, und Antworten gehen sicher an den richtigen (BattleTag statt Sitzungs-Kennung). Ältere Gespräche heißen „Battle.net-Freund (alt)“."],
         L["Chat: Webadressen sind im Chatfenster und im Flüsterfenster wieder anklickbar (Forever hat Blizzards Chat-Filter verlegt), lange Adressen werden gekürzt angezeigt. Filter anderer Addons wirken jetzt auch im Chatfenster."],
     } },
     { "0.21.3", {
