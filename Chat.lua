@@ -267,6 +267,21 @@ local URL_PATTERNS = {
 local LINK_PREFIX = "addon:zyborcui:url:"
 local OLD_LINK_PREFIX = "addon:foreverui:url:" -- Links im Verlauf aus der Zeit als ForeverUI
 
+-- Chat-Filter anmelden: Forever (Midnight-API) hat die Filter nach ChatFrameUtil verlegt; ChatFrame_AddMessageEventFilter
+-- gibt es nur noch als Altlast-Alias (Blizzard_DeprecatedChatInfo, Quelltext 1.60.1) – neue Schnittstelle zuerst.
+local function addChatFilter(event, fn)
+    local add = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or _G.ChatFrame_AddMessageEventFilter
+    if add then pcall(add, event, fn) end
+end
+ns.AddChatFilter = addChatFilter
+
+-- Angezeigter Text eines Links: ohne "https://", lange Adressen gekürzt (der Link selbst bleibt vollständig)
+local function shortUrl(url)
+    local s = url:gsub("^https?://", "")
+    if #s > 44 then s = s:sub(1, 41) .. "..." end
+    return s
+end
+
 local function linkify(msg)
     if not plain(msg) or not msg:find("[%./]") then return msg end
     local c = ns.Theme.color.gold
@@ -275,11 +290,18 @@ local function linkify(msg)
     for _, pat in ipairs(URL_PATTERNS) do
         out = out:gsub(pat, function(url)
             if url:find("|", 1, true) then return url end
-            return "|H" .. LINK_PREFIX .. url .. "|h|cff" .. hex .. "[" .. url .. "]|r|h"
+            return "|H" .. LINK_PREFIX .. url .. "|h|cff" .. hex .. "[" .. shortUrl(url) .. "]|r|h"
         end)
         if out ~= msg then break end
     end
     return out
+end
+
+-- auch fürs Flüsterfenster (bekommt die Nachrichten direkt aus den Ereignissen)
+function Chat.Linkify(msg)
+    if not feat("urls") then return msg end
+    local ok, res = pcall(linkify, msg)
+    return ok and res or msg
 end
 
 local function urlFilter(_, _, msg, ...)
@@ -545,10 +567,8 @@ local whisperEv
 function Chat:InitFeatures()
     if self.featuresHooked then return end
     self.featuresHooked = true
-    if ChatFrame_AddMessageEventFilter then
-        ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL", channelFilter)
-        for _, e in ipairs(URL_EVENTS) do ChatFrame_AddMessageEventFilter(e, urlFilter) end
-    end
+    addChatFilter("CHAT_MSG_CHANNEL", channelFilter)
+    for _, e in ipairs(URL_EVENTS) do addChatFilter(e, urlFilter) end
     local lastLink, lastAt = nil, 0
     local function onLink(link)
         if type(link) ~= "string" then return end
@@ -1211,6 +1231,7 @@ end
 -- Ereignisse
 local function onWhisper(event, text, sender, ...)
     if not ns:ModuleEnabled(MS) then return end
+    if Chat.Linkify then text = Chat.Linkify(text) end
     local guid = select(10, ...)          -- arg12
     local bnetID = select(11, ...)        -- arg13
     if event == "CHAT_MSG_WHISPER" then
@@ -1264,7 +1285,7 @@ function MS:Init()
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM", "CHAT_MSG_BN_WHISPER", "CHAT_MSG_BN_WHISPER_INFORM" }) do
         pcall(ev.RegisterEvent, ev, e)
-        if ChatFrame_AddMessageEventFilter then ChatFrame_AddMessageEventFilter(e, hideFilter) end
+        addChatFilter(e, hideFilter)
     end
     ev:RegisterEvent("PLAYER_REGEN_DISABLED")
     ev:RegisterEvent("PLAYER_REGEN_ENABLED")

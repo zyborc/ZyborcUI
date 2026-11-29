@@ -205,7 +205,22 @@ local function runFilters(event, ...)
     return args, n
 end
 
+-- Forever (Midnight-API): Filter liegen in ChatFrameUtil, abfragbar nur noch als Ganzes über
+-- ProcessMessageEventFilters(chatFrame, event, ...) → discard, Argumente … (Quelltext 1.60.1, ChatFrameFilters.lua).
+-- Die alte Liste ChatFrame_GetMessageEventFilters gibt es dort nicht mehr – ohne diesen Weg liefen im Chatfenster
+-- keine Filter (Links nicht anklickbar, Filter anderer Addons wirkungslos; gesehen 29.11.).
+local function pack(...) return { n = select("#", ...), ... } end
+local function processUtil(event, ...)
+    local res = pack(pcall(ChatFrameUtil.ProcessMessageEventFilters, ChatFrame1, event, ...))
+    if not res[1] then return { ... }, select("#", ...) end   -- Fehler in Blizzards Filterkette: unverändert zeigen
+    if res[2] then return nil end                              -- ein Filter verwirft die Nachricht
+    local args, n = {}, res.n - 2
+    for i = 1, n do args[i] = res[i + 2] end
+    return args, n
+end
+
 function CW.RunFiltersRaw(event, ...)
+    if ChatFrameUtil and ChatFrameUtil.ProcessMessageEventFilters then return processUtil(event, ...) end
     local args = { ... }
     local n = select("#", ...)
     local filters = ChatFrame_GetMessageEventFilters and ChatFrame_GetMessageEventFilters(event)
@@ -1552,8 +1567,7 @@ end
 function CW:HookPrints()
     if self.printHooked then return end
     local cf = ChatFrame1
-    local addFilter = _G.ChatFrame_AddMessageEventFilter
-        or (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter)
+    local addFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or _G.ChatFrame_AddMessageEventFilter
     if not (cf and cf.AddMessage and cf.HookScript and addFilter) then return end
     self.printHooked = true
     for e in pairs(EVENTS) do pcall(addFilter, e, markFilter) end

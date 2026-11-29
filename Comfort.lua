@@ -15,6 +15,9 @@ local CF = ns:RegisterModule("Comfort", {})
 ---------------------------------------------------------------------------
 
 ns.CHANGELOG = {
+    { "0.21.4", {
+        L["Chat: Webadressen sind im Chatfenster und im Flüsterfenster wieder anklickbar (Forever hat Blizzards Chat-Filter verlegt), lange Adressen werden gekürzt angezeigt. Filter anderer Addons wirken jetzt auch im Chatfenster."],
+    } },
     { "0.21.3", {
         L["Minikarte: Wechsel von eckig auf rund (z. B. in der Einrichtung) ließ die Karte als gelben Kreis zurück – behoben."],
         L["Komfort: „Mouseover-Zauber nur in Gruppen“ – allein landen Buffs nicht mehr auf dir, nur weil die Maus auf deinem Charakter ruht. Veraltete Hinweise in den Einstellungen korrigiert."],
