@@ -297,15 +297,23 @@ local function linkify(msg)
     return out
 end
 
+-- Links gehören zu allen drei Chat-Teilen (Blizzard-Chat, Chatfenster, Flüsterfenster) – nicht nur zum Modul "chat".
+-- Vorher hing alles am Modul "chat": war es aus (nur modernes Chatfenster genutzt), gab es nirgends Links.
+local function urlsOn()
+    if not (ns.db and ns.db.chat and ns.db.chat.urls) or Chat:Replacement() then return false end
+    return ns:ModuleEnabled(Chat) or (ns.ChatWindow and ns:ModuleEnabled(ns.ChatWindow))
+        or (ns.Messenger and ns:ModuleEnabled(ns.Messenger)) or false
+end
+
 -- auch fürs Flüsterfenster (bekommt die Nachrichten direkt aus den Ereignissen)
 function Chat.Linkify(msg)
-    if not feat("urls") then return msg end
+    if not urlsOn() then return msg end
     local ok, res = pcall(linkify, msg)
     return ok and res or msg
 end
 
 local function urlFilter(_, _, msg, ...)
-    if feat("urls") then
+    if urlsOn() then
         local ok, res = pcall(linkify, msg)
         if ok and res then return false, res, ... end
     end
@@ -564,10 +572,10 @@ end
 -- Flüster-Ton
 local whisperEv
 
-function Chat:InitFeatures()
-    if self.featuresHooked then return end
-    self.featuresHooked = true
-    addChatFilter("CHAT_MSG_CHANNEL", channelFilter)
+-- Link-Filter und Klick-Erkennung: einmal, unabhängig vom Modul "chat" (siehe urlsOn)
+function Chat:InitLinks()
+    if self.linksHooked then return end
+    self.linksHooked = true
     for _, e in ipairs(URL_EVENTS) do addChatFilter(e, urlFilter) end
     local lastLink, lastAt = nil, 0
     local function onLink(link)
@@ -587,6 +595,19 @@ function Chat:InitFeatures()
         EventRegistry:RegisterCallback("SetItemRef", function(_, link) onLink(link) end, Chat)
     end
     hooksecurefunc("SetItemRef", onLink)
+end
+
+do
+    local linkEv = CreateFrame("Frame")
+    linkEv:RegisterEvent("PLAYER_LOGIN")
+    linkEv:SetScript("OnEvent", function() if not Chat:Replacement() then Chat:InitLinks() end end)
+end
+
+function Chat:InitFeatures()
+    if self.featuresHooked then return end
+    self.featuresHooked = true
+    addChatFilter("CHAT_MSG_CHANNEL", channelFilter)
+    Chat:InitLinks()
     if ChatFrame1 then
         hooksecurefunc(ChatFrame1, "AddMessage", recordLine)
         C_Timer.After(1, restoreHistory)
