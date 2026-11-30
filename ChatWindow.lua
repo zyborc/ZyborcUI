@@ -906,8 +906,13 @@ local function displayName(m)
     return n
 end
 
--- ordnet Köpfe und Texte untereinander an (Höhen frisch gemessen)
-function CW:LayoutRows()
+-- Gemessene Höhe je Nachricht (schwach, landet nicht in den SavedVariables). Die Textzeilen werden bei jedem
+-- Neuzeichnen reihum wiederverwendet; direkt nach SetText meldet WoW oft noch die Höhe des VORIGEN Textes – darum
+-- zählt nur die Messung einen Frame später (trusted), danach bleibt die Höhe fest → kein Überlappen, kein Flackern.
+local heightCache = setmetatable({}, { __mode = "k" })
+
+-- ordnet Köpfe und Texte untereinander an
+function CW:LayoutRows(trusted)
     local f = self.frame
     if not (f and f.rows) then return end
     local y = 0
@@ -920,7 +925,14 @@ function CW:LayoutRows()
         if r.fixed then
             y = y + r.fixed
         else
-            local th = bodyHeight(r.obj, r.size, r.avail)
+            local c = r.msg and heightCache[r.msg]
+            local th
+            if not trusted and c and c.w == r.avail and c.s == r.size then
+                th = c.h
+            else
+                th = bodyHeight(r.obj, r.size, r.avail)
+                if trusted and r.msg then heightCache[r.msg] = { w = r.avail, s = r.size, h = th } end
+            end
             r.obj:SetHeight(th + 2)
             y = y + th + 4
         end
@@ -951,11 +963,11 @@ function CW:Render()
     end
     local hi, bi, ri = 0, 0, 0
     f.rows = f.rows or {}
-    local function addRow(obj, x, gap, fixed, size, avail)
+    local function addRow(obj, x, gap, fixed, size, avail, msg)
         ri = ri + 1
         local r = f.rows[ri] or {}
         f.rows[ri] = r
-        r.obj, r.x, r.gap, r.fixed, r.size, r.avail = obj, x, gap, fixed, size, avail
+        r.obj, r.x, r.gap, r.fixed, r.size, r.avail, r.msg = obj, x, gap, fixed, size, avail, msg
     end
     -- Spalte, in der der Nachrichtentext beginnt: mit Symbolen hinter dem Symbol, sonst hinter der Uhrzeit
     local sysSize = math.max(9, fs - 1)
@@ -1022,7 +1034,7 @@ function CW:Render()
         end
         b:SetAlpha(m.old and 0.6 or 1)
         b:Show()
-        addRow(b, x, 0, nil, size, width - x)
+        addRow(b, x, 0, nil, size, width - x, m)
         prev = m
     end
     for i = hi + 1, #f.headers do f.headers[i]:Hide() end
@@ -1032,12 +1044,14 @@ function CW:Render()
     -- Umbrüche stehen erst nach dem Anordnen sicher fest → im nächsten Frame nachmessen
     local token = {}
     self.layoutToken = token
-    C_Timer.After(0, function()
+    local function remeasure()
         if self.layoutToken ~= token or not f:IsShown() then return end
         local before = f.content:GetHeight()
-        self:LayoutRows()
+        self:LayoutRows(true)
         if f.content:GetHeight() ~= before and wasBottom then self:ScrollToBottom() end
-    end)
+    end
+    C_Timer.After(0, remeasure)
+    C_Timer.After(0.3, remeasure)   -- zur Sicherheit, falls die Schrift erst später fertig gesetzt ist
     f.empty:SetText(combat and (not self.combatHooked and L["Blizzards Kampflog wurde nicht gefunden."]
             or self.combatFeedOk == false and L["Forever lässt die Kampfzeilen nicht einschalten – hier erscheinen nur Erfahrung/Ruf."]
             or L["Noch keine Kampflog-Zeilen."])
