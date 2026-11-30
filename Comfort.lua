@@ -15,6 +15,9 @@ local CF = ns:RegisterModule("Comfort", {})
 ---------------------------------------------------------------------------
 
 ns.CHANGELOG = {
+    { "0.21.5", {
+        L["Chatfenster: Umgebrochene Meldungen überlappen nicht mehr die nächste Zeile, die Uhrzeit steht in einer eigenen Spalte und der Text bleibt beim Umbruch bündig."],
+    } },
     { "0.21.4", {
         L["Flüsterfenster: Battle.net-Gespräche zeigen nach einem Neustart nicht mehr den Namen eines anderen Freundes, und Antworten gehen sicher an den richtigen (BattleTag statt Sitzungs-Kennung). Ältere Gespräche heißen „Battle.net-Freund (alt)“."],
         L["Chat: Webadressen sind im Chatfenster und im Flüsterfenster wieder anklickbar (Forever hat Blizzards Chat-Filter verlegt), lange Adressen werden gekürzt angezeigt. Filter anderer Addons wirken jetzt auch im Chatfenster."],

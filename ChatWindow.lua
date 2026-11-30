@@ -517,8 +517,25 @@ local function linkFrame(parent)
     fr.text:SetJustifyH("LEFT")
     fr.text:SetWordWrap(true)
     fr.text:SetSpacing(2)
+    -- Uhrzeit der Meldungen in eigener Spalte links (hängender Einzug: umgebrochene Zeilen bleiben bündig)
+    fr.time = K.Text(fr, "mono", 9, KP.faint)
+    fr.time:Hide()
     wireLinks(fr)
     return fr
+end
+
+-- Höhe einer Textzeile. GetStringHeight liefert direkt nach SetText manchmal nur EINE Zeile (Rahmen noch nicht
+-- angeordnet) oder einen geheimen Wert → zusätzlich aus der ungebrochenen Breite schätzen, das Größere zählt.
+local function bodyHeight(b, size, avail)
+    local th = b.text:GetStringHeight()
+    if isSecret(th) or type(th) ~= "number" then th = 0 end
+    local ok, uw = pcall(b.text.GetUnboundedStringWidth, b.text)
+    if ok and type(uw) == "number" and not isSecret(uw) and avail and avail > 20 then
+        local lines = math.max(1, math.ceil(uw / avail))
+        th = math.max(th, lines * (size + 2) - 2)
+    end
+    if th <= 0 then th = size + 2 end
+    return th
 end
 
 local function headerFrame(parent)
@@ -889,6 +906,28 @@ local function displayName(m)
     return n
 end
 
+-- ordnet Köpfe und Texte untereinander an (Höhen frisch gemessen)
+function CW:LayoutRows()
+    local f = self.frame
+    if not (f and f.rows) then return end
+    local y = 0
+    for i = 1, f.rowCount or 0 do
+        local r = f.rows[i]
+        if r.gap > 0 and y > 0 then y = y + r.gap end
+        r.obj:ClearAllPoints()
+        r.obj:SetPoint("TOPLEFT", f.content, "TOPLEFT", r.x, -y)
+        r.obj:SetPoint("RIGHT", f.content, "RIGHT", 0, 0)
+        if r.fixed then
+            y = y + r.fixed
+        else
+            local th = bodyHeight(r.obj, r.size, r.avail)
+            r.obj:SetHeight(th + 2)
+            y = y + th + 4
+        end
+    end
+    f.content:SetHeight(math.max(10, y))
+end
+
 function CW:Render()
     local f = self.frame
     if not (f and f:IsShown()) or self.collapsed then return end
@@ -910,24 +949,39 @@ function CW:Render()
             if #list >= MAX_RENDER then break end
         end
     end
-    local hi, bi, y = 0, 0, 0
+    local hi, bi, ri = 0, 0, 0
+    f.rows = f.rows or {}
+    local function addRow(obj, x, gap, fixed, size, avail)
+        ri = ri + 1
+        local r = f.rows[ri] or {}
+        f.rows[ri] = r
+        r.obj, r.x, r.gap, r.fixed, r.size, r.avail = obj, x, gap, fixed, size, avail
+    end
+    -- Spalte, in der der Nachrichtentext beginnt: mit Symbolen hinter dem Symbol, sonst hinter der Uhrzeit
+    local sysSize = math.max(9, fs - 1)
+    local timeCol = 0
+    if o.timestamps then
+        f.timeProbe = f.timeProbe or K.Text(f.content, "mono", 9, KP.faint)
+        f.timeProbe:SetText("00:00")
+        f.timeProbe:Hide()
+        local tw = f.timeProbe:GetStringWidth()
+        timeCol = (type(tw) == "number" and not isSecret(tw) and tw > 0 and math.ceil(tw) or 28) + 8
+    end
+    local textCol = o.avatars and math.max(AVATAR + 8, timeCol) or 0
     local prev
     for _, m in ipairs(list) do
         local grouped = prev and not m.sys and not prev.sys and prev.sender == m.sender and prev.typ == m.typ
             and (m.t or 0) - (prev.t or 0) <= GROUP_SECONDS
-        local x = (m.sys or not o.avatars) and 0 or (AVATAR + 8)
+        local x = m.sys and (o.avatars and textCol or timeCol) or textCol
         if not m.sys and not grouped then
             hi = hi + 1
             local h = f.headers[hi] or headerFrame(f.content)
             f.headers[hi] = h
-            h:ClearAllPoints()
-            h:SetPoint("TOPLEFT", f.content, "TOPLEFT", 0, -y - (y > 0 and 6 or 0))
-            h:SetPoint("RIGHT", f.content, "RIGHT")
-            y = y + (y > 0 and 6 or 0)
+            addRow(h, 0, 6, fs + 4)
             h.avatar:SetShown(o.avatars)
             if o.avatars then setAvatar(h.avatar, m.class, m.kind) end
             h.name:ClearAllPoints()
-            h.name:SetPoint("TOPLEFT", o.avatars and (AVATAR + 8) or 0, 0)
+            h.name:SetPoint("TOPLEFT", o.avatars and textCol or 0, 0)
             pcall(h.name.SetFont, h.name, T.font.bold, fs, "")
             pcall(h.name.SetText, h.name, displayName(m))
             if not m.class then h.name:SetTextColor(m.r or 1, m.g or 1, m.b or 1) else h.name:SetTextColor(rgba(C.text)) end
@@ -943,15 +997,12 @@ function CW:Render()
             h.time:SetText(o.timestamps and date("%H:%M", m.t or time()) or "")
             h:SetAlpha(m.old and 0.6 or 1)
             h:Show()
-            y = y + fs + 4
         end
         bi = bi + 1
         local b = f.bodies[bi] or linkFrame(f.content)
         f.bodies[bi] = b
-        b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", f.content, "TOPLEFT", x, -y)
-        b:SetPoint("RIGHT", f.content, "RIGHT", 0, 0)
-        pcall(b.text.SetFont, b.text, T.font.text, m.sys and math.max(9, fs - 1) or fs, "")
+        local size = m.sys and sysSize or fs
+        pcall(b.text.SetFont, b.text, T.font.text, size, "")
         b.text:SetWidth(width - x)
         local text = m.text
         if m.sys and m.sender and (m.typ == "EMOTE" or m.typ == "MONSTER_EMOTE") and plain(text) then
@@ -960,21 +1011,33 @@ function CW:Render()
         if ns.Messenger and ns.Messenger.DisplayText then text = ns.Messenger.DisplayText(text) end   -- {Stern} → Symbol
         if not pcall(b.text.SetText, b.text, text) then b.text:SetText("") end
         b.text:SetTextColor(m.r or 1, m.g or 1, m.b or 1)
+        -- Meldungen: Uhrzeit gedämpft in der Spalte links, auf Höhe der ersten Textzeile
+        b.time:ClearAllPoints()
         if m.sys and o.timestamps then
-            -- Meldungen: Uhrzeit vorn, gedämpft
-            pcall(b.text.SetFormattedText, b.text, "|cff6f7a8f%s|r  %s", date("%H:%M", m.t or time()), text)
+            b.time:SetPoint("TOPLEFT", b, "TOPLEFT", -x, -math.max(0, math.floor((size - 9) / 2)))
+            b.time:SetText(date("%H:%M", m.t or time()))
+            b.time:Show()
+        else
+            b.time:Hide()
         end
-        local th = b.text:GetStringHeight()
-        if isSecret(th) or type(th) ~= "number" then th = fs + 4 end
-        b:SetHeight(th + 2)
         b:SetAlpha(m.old and 0.6 or 1)
         b:Show()
-        y = y + th + 4
+        addRow(b, x, 0, nil, size, width - x)
         prev = m
     end
     for i = hi + 1, #f.headers do f.headers[i]:Hide() end
     for i = bi + 1, #f.bodies do f.bodies[i]:Hide() end
-    f.content:SetHeight(math.max(10, y))
+    f.rowCount = ri
+    self:LayoutRows()
+    -- Umbrüche stehen erst nach dem Anordnen sicher fest → im nächsten Frame nachmessen
+    local token = {}
+    self.layoutToken = token
+    C_Timer.After(0, function()
+        if self.layoutToken ~= token or not f:IsShown() then return end
+        local before = f.content:GetHeight()
+        self:LayoutRows()
+        if f.content:GetHeight() ~= before and wasBottom then self:ScrollToBottom() end
+    end)
     f.empty:SetText(combat and (not self.combatHooked and L["Blizzards Kampflog wurde nicht gefunden."]
             or self.combatFeedOk == false and L["Forever lässt die Kampfzeilen nicht einschalten – hier erscheinen nur Erfahrung/Ruf."]
             or L["Noch keine Kampflog-Zeilen."])
