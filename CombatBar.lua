@@ -51,6 +51,9 @@ function CB:Build()
     f.timer = W.Text(f, "monoBold", 18, nil, C.text)
     f.timer:SetPoint("LEFT", f.state, "RIGHT", 8, 0)
     f.timer:SetText("0:00")
+    -- Vergleich mit der Bestzeit (nur während einer Begegnung mit gespeicherter Bestzeit)
+    f.pace = W.Text(f, "monoBold", 10, nil, C.textDim)
+    f.pace:SetPoint("LEFT", f.timer, "RIGHT", 6, -1)
     f.boss = W.Text(f, "bold", 11, nil, C.gold)
     f.boss:SetPoint("TOPRIGHT", -10, -9)
     f.boss:SetJustifyH("RIGHT")
@@ -209,6 +212,17 @@ function CB:OnUpdate(elapsed)
     if self.inCombat and self.combatStart then
         local since = self.encounter and self.encounter.start or self.combatStart
         f.timer:SetText(fmtTime(now - since))
+    end
+    -- −0:12 = noch so viel Zeit bis zur Bestzeit (grün), +0:07 = schon langsamer (rot)
+    local st = self.encounter and opt().pace ~= false and encounterStore()[self.encounter.id]
+    if st and st.best then
+        local d = (now - self.encounter.start) - st.best
+        local col = d < 0 and C.friendly or C.hostile
+        f.pace:SetText((d < 0 and "−" or "+") .. fmtTime(math.abs(d)))
+        f.pace:SetTextColor(col[1], col[2], col[3])
+        f.pace:Show()
+    else
+        f.pace:Hide()
     end
     -- Pull-Countdown
     if self.pullEnd then
@@ -446,6 +460,17 @@ function FB:Build()
     return f
 end
 
+-- "→ Ziel" plus Ankunftszeit (Uhrzeit), sobald die Flugdauer bekannt ist
+function FB:DestText()
+    local f = self.frame
+    local txt = "→ " .. shortName(self.to)
+    if self.known and fopt().eta ~= false then
+        local fmt = (ns.db.infobar and ns.db.infobar.clock24 == false) and "%I:%M %p" or "%H:%M"
+        txt = txt .. "  |cff8f9bb3" .. string.format(L["an %s"], date(fmt, time() + math.max(0, self.known - (GetTime() - self.start)))) .. "|r"
+    end
+    f.dest:SetText(txt)
+end
+
 function FB:Start(from, to, fromID, toID)
     if not ns:ModuleEnabled(FB) or not fopt().enabled then return end
     local f = self:Build()
@@ -455,7 +480,7 @@ function FB:Start(from, to, fromID, toID)
     self.key = (from and to) and (shortName(from) .. " → " .. shortName(to)) or nil
     -- eigene Messung zuerst (Forever kann abweichen), sonst InFlights Tabelle
     self.known = (self.key and ns.global.flights and ns.global.flights[self.key]) or knownFromData(fromID, toID)
-    f.dest:SetText("→ " .. shortName(to))
+    self:DestText()
     f:SetScale((ns.db.scale or 1) * (fopt().scale or 1))
     f:Show()
 end

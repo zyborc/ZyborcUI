@@ -32,7 +32,7 @@ Grundregeln für jedes Modul (gemessen, siehe CLAUDE.md):
 | 0.20 | Neues Einstellungsfenster (ConfigKit), ein runder Stil für alle Fenster, Chat-Reiter-Editor |
 | 0.21.0–0.21.4 | Erste öffentliche Fassung (GitHub + CurseForge 1838048), Questbuch/Weltkarte, Charakter-Reiter, Mouseover nur in Gruppen, Chat-Links über ChatFrameUtil, Battle.net-Flüstern über BattleTag |
 | 0.21.5 (unveröffentlicht) | Zielmarkierung an Ziel-/Eigenrahmen, Leben im ToT-Chip, Quest-Markierung in der Tasche, Chatfenster ohne Textmaße (Instanz), Eingabeverlauf überspringt /tar, /cast … |
-| 0.22.0 (unveröffentlicht) | Begleiter-Rahmen (BossFrames.lua): hängt am Eigenrahmen bis zum Wegziehen, Zufriedenheit (Jäger), Debuffs, optionale Zauberleiste; Bestand je Charakter im Tooltip (Tooltip.lua, global.inventory); andere Addons erkennen (Core.lua ns.CONFLICTS, Info-Seite); Fehlerbericht kopieren; Bestzeiten-Liste; Bank in Abschnitten (Bags.lua, je Bankseite) |
+| 0.22.0 (unveröffentlicht) | Begleiter-Rahmen (BossFrames.lua): hängt am Eigenrahmen bis zum Wegziehen, Zufriedenheit (Jäger), Debuffs, optionale Zauberleiste; Bestand je Charakter im Tooltip (Tooltip.lua, global.inventory); andere Addons erkennen (Core.lua ns.CONFLICTS, Info-Seite); Fehlerbericht kopieren; Bestzeiten-Liste; Bank in Abschnitten (Bags.lua, je Bankseite); EP pro Stunde, Bestzeit-Vergleich, Ankunftszeit, Zielmarkierung + Bereitschaftscheck auf Gruppenrahmen, Namens-Hervorhebung im Chat, Begleiter-Warnung, Modul-Status + Speicher, Einrichtung „Taschen & Chat“ |
 
 ## Als Nächstes (Reihenfolge)
 
@@ -43,12 +43,12 @@ Grundregeln für jedes Modul (gemessen, siehe CLAUDE.md):
 
 ## Später / Ideen
 
-- **Status je Modul** auf der Info-Seite (was eingekleidet wurde, was scheiterte) statt nur `/zyui status`.
-- **Leistung messen**: Speicher und CPU je Modul im Schlachtzug (`UpdateAddOnMemoryUsage`, Profiler, falls Forever
+- **Leistung messen**: CPU je Modul im Schlachtzug (Speicher gesamt steht seit 0.22 auf der Info-Seite) (`UpdateAddOnMemoryUsage`, Profiler, falls Forever
   ihn erlaubt); Plaketten, Chatfenster und Taschen-Sortierung sind die Kandidaten.
-- **Einrichtungs-Assistent** um Taschen-Abschnitte und Chatfenster ergänzen; „alle Vorschauen an“.
 - **Englische Anleitung** (docs/GUIDE.md) mit Bildern des aktuellen Stands nachziehen, wenn sich die Optik ändert.
-- Gruppenrahmen: bannbare Debuffs hervorheben (Rand in Magie-Farbe), Rollen-Sortierung im Schlachtzug.
+- Gruppenrahmen: bannbare Debuffs hervorheben (Rand in Magie-Farbe – erst in ForeverProbe messen, ob der Debuff-Typ
+  im Kampf lesbar ist), Rollen-Sortierung im Schlachtzug.
+- Quest-Markierung in der Tasche über Questie (genauer, aber abhängig von Questies interner Datenbank).
 - Bestand je Charakter auch in der Taschen-Suche („bei Zybobanko“) und als Liste je Charakter.
 
 ## Offene Mess-Punkte

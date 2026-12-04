@@ -1,5 +1,5 @@
--- ZyborcUI – Infoleiste ("Datentexte"): Gold, Haltbarkeit, freie Taschenplätze, Freunde und Gilde online,
--- FPS/Latenz, Uhr. Jede Kachel schaltbar, Tooltip mit Details, Klick öffnet das passende Fenster.
+-- ZyborcUI – Infoleiste ("Datentexte"): Gold, Haltbarkeit, freie Taschenplätze, Erfahrung pro Stunde, Freunde und
+-- Gilde online, FPS/Latenz, Uhr. Jede Kachel schaltbar, Tooltip mit Details, Klick öffnet das passende Fenster.
 
 local _, ns = ...
 local T = ns.Theme
@@ -14,7 +14,7 @@ IB.tiles = {}
 
 local function opt() return ns.db.infobar end
 
-local ORDER = { "gold", "durability", "bags", "friends", "guild", "perf", "clock" }
+local ORDER = { "gold", "durability", "bags", "xp", "friends", "guild", "perf", "clock" }
 
 local function gray(s) return "|cff8f9bb3" .. s .. "|r" end
 
@@ -144,6 +144,118 @@ TILES.bags = {
     -- sicherer Klick auf Blizzards Rucksack-Knopf: ToggleAllBags aus unserem Code legte die Taschenplätze
     -- "tainted" an (Tränke im Kampf). Ohne Knopf bewusst kein Ersatz.
     secure = { "MainMenuBarBackpackButton" },
+}
+
+---------------------------------------------------------------------------
+-- Erfahrung: Sitzung ab Login, Stufenaufstiege mitgezählt (Rest der alten Stufe + neue EP)
+---------------------------------------------------------------------------
+
+local XP = { gained = 0, start = GetTime and GetTime() or 0 }
+IB.XP = XP
+
+local function plain(v) return (not isSecret(v) and type(v) == "number") and v or nil end
+
+local function atMaxLevel()
+    if IsXPUserDisabled and IsXPUserDisabled() then return true end
+    local lvl = plain(UnitLevel("player"))
+    local max = (GetMaxLevelForPlayerExpansion and plain(GetMaxLevelForPlayerExpansion()))
+        or (GetMaxPlayerLevel and plain(GetMaxPlayerLevel())) or _G.MAX_PLAYER_LEVEL
+    return (lvl and max and lvl >= max) and true or false
+end
+IB.atMaxLevel = atMaxLevel
+
+function XP:Read()
+    return plain(UnitXP("player")), plain(UnitXPMax("player")), plain(GetXPExhaustion and GetXPExhaustion() or 0) or 0,
+        plain(UnitLevel("player"))
+end
+
+function XP:Update()
+    local cur, max, _, lvl = self:Read()
+    if not (cur and max) then return end
+    if self.cur and self.lvl then
+        if lvl and lvl > self.lvl then
+            self.gained = self.gained + math.max(0, (self.max or 0) - self.cur) + cur
+        elseif cur > self.cur then
+            self.gained = self.gained + (cur - self.cur)
+        end
+    end
+    self.cur, self.max, self.lvl = cur, max, lvl
+end
+
+function XP:Reset()
+    self.gained, self.start = 0, GetTime()
+    self.cur, self.max, self.lvl = nil, nil, nil
+    self:Update()
+end
+
+-- EP pro Stunde (erst ab 1 Minute Sitzung sinnvoll) und Sekunden bis zur nächsten Stufe
+function XP:Rate()
+    local secs = GetTime() - self.start
+    if secs < 60 or self.gained <= 0 then return nil end
+    local perHour = self.gained / secs * 3600
+    local cur, max = self:Read()
+    local left = (cur and max) and (max - cur) or nil
+    return perHour, (left and perHour > 0) and (left / perHour * 3600) or nil
+end
+
+local function shortNum(n)
+    if n >= 1e6 then return string.format("%.1fM", n / 1e6) end
+    if n >= 1e4 then return string.format("%.0fk", n / 1e3) end
+    if n >= 1e3 then return string.format("%.1fk", n / 1e3) end
+    return tostring(math.floor(n + 0.5))
+end
+
+local function duration(sec)
+    sec = math.floor(sec + 0.5)
+    local h, m = math.floor(sec / 3600), math.floor(sec % 3600 / 60)
+    if h > 0 then return string.format("%d:%02d h", h, m) end
+    return string.format("%d min", math.max(1, m))
+end
+
+local function big(n) return BreakUpLargeNumbers and BreakUpLargeNumbers(n) or tostring(n) end
+
+TILES.xp = {
+    events = { "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "UPDATE_EXHAUSTION", "PLAYER_ENTERING_WORLD" },
+    interval = 30,
+    available = function() return not atMaxLevel() end,
+    text = function()
+        XP:Update()
+        local rate = XP:Rate()
+        if rate then return gray(L["EP"] .. " ") .. shortNum(rate) .. gray("/h") end
+        local cur, max = XP:Read()
+        if cur and max and max > 0 then return gray(L["EP"] .. " ") .. math.floor(cur / max * 100) .. gray("%") end
+        return gray(L["EP"])
+    end,
+    tip = function(tt)
+        tt:AddLine(L["Erfahrung"], rgba(C.gold))
+        local cur, max, rested, lvl = XP:Read()
+        if cur and max and max > 0 then
+            tt:AddDoubleLine(string.format(L["Stufe %d"], lvl or 0), string.format("%s / %s (%d%%)", big(cur), big(max),
+                math.floor(cur / max * 100)), 0.8, 0.82, 0.88, 1, 1, 1)
+            tt:AddDoubleLine(L["Bis zur nächsten Stufe"], big(max - cur), 0.8, 0.82, 0.88, 1, 1, 1)
+            if rested and rested > 0 then
+                tt:AddDoubleLine(L["Ausgeruht"], string.format("%s (%d%%)", big(rested), math.floor(rested / max * 100)),
+                    0.8, 0.82, 0.88, 0.45, 0.7, 1)
+            end
+        end
+        tt:AddLine(" ")
+        local rate, ttl = XP:Rate()
+        tt:AddDoubleLine(L["In dieser Sitzung"], shortNum(XP.gained) .. "  " .. gray(duration(GetTime() - XP.start)),
+            0.8, 0.82, 0.88, 1, 1, 1)
+        if rate then
+            tt:AddDoubleLine(L["EP pro Stunde"], shortNum(rate), 0.8, 0.82, 0.88, 1, 1, 1)
+            if ttl then tt:AddDoubleLine(L["Stufenaufstieg in"], duration(ttl), 0.8, 0.82, 0.88, 1, 1, 1) end
+        else
+            tt:AddLine(gray(L["EP pro Stunde nach der ersten Minute mit Erfahrung."]))
+        end
+        tt:AddLine(gray(L["Klick: Sitzung neu beginnen"]))
+    end,
+    click = function()
+        XP:Reset()
+        ns:Print(L["Erfahrungs-Sitzung neu begonnen."])
+        local t = IB.tiles.xp
+        if t then t:Update() end
+    end,
 }
 
 local function onlineFriends()
@@ -365,6 +477,7 @@ function IB:Layout()
     for _, key in ipairs(ORDER) do
         local t = self.tiles[key]
         local on = o.tiles[key] ~= false
+        if on and TILES[key].available and not TILES[key].available() then on = false end
         t:SetShown(on)
         if on then shown[#shown + 1] = t end
     end
@@ -440,6 +553,11 @@ function IB:Init()
             end
         end)
         if C_GuildInfo and C_GuildInfo.GuildRoster then pcall(C_GuildInfo.GuildRoster) end
+        XP:Update()
+        -- Höchststufe erreicht → EP-Kachel verschwindet (Aufteilung neu, nach dem Kampf)
+        local lv = CreateFrame("Frame")
+        lv:RegisterEvent("PLAYER_LEVEL_UP")
+        lv:SetScript("OnEvent", function() C_Timer.After(1, function() IB:Layout() end) end)
     end
     self.bar:Show()
     self:Layout()

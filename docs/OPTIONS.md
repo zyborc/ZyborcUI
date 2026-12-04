@@ -168,6 +168,8 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 
 - **Role icon (tank, healer, damage)**
 - **Fade when out of range**
+- **Raid marker (skull etc.)**
+- **Show ready check** – Check mark, cross or hourglass on every member while a ready check runs (and shortly after).
 - **Opacity when out of range** *(Range 0.1–1)*
 - **Show debuffs** – Bottom right in the health bar, drawn by Blizzard – in combat too.
 - **Only debuffs you can dispel**
@@ -213,6 +215,8 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 
 - **Role icon (tank, healer, damage)**
 - **Fade when out of range**
+- **Raid marker (skull etc.)**
+- **Show ready check** – Check mark, cross or hourglass on every member while a ready check runs (and shortly after).
 - **Opacity when out of range** *(Range 0.1–1)*
 - **Show debuffs**
 - **Only debuffs you can dispel**
@@ -241,6 +245,7 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 - **Health text** *(Choices: Value + %, Value / max, Value / max + %, Value, Percent, Missing, Off)*
 - **Health bar colour** *(Choices: Class/reaction, By health, Dark)*
 - **Show shields**
+- **Raid marker (skull etc.)**
 - **Cast bar** – Gold = interruptible, grey with shield = not interruptible.
 - **Cast bar height** *(Range 8–28)*
 - **Show spell icon**
@@ -262,6 +267,7 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 - **Health text** *(Choices: Value + %, Value / max, Value / max + %, Value, Percent, Missing, Off)*
 - **Health bar colour** *(Choices: Class/reaction, By health, Dark)*
 - **Show shields**
+- **Raid marker (skull etc.)**
 - **Cast bar** – Gold = interruptible, grey with shield = not interruptible.
 - **Cast bar height** *(Range 8–28)*
 - **Show spell icon**
@@ -287,7 +293,9 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 - **Health bar colour** *(Choices: Class/reaction, By health, Dark)*
 - **Show incoming heals**
 - **Show shields**
+- **Raid marker (skull etc.)**
 - **Happiness (hunter)** – Small square top right: green = happy, yellow = content, red = unhappy. Missing if the game doesn't reveal the value.
+- **Warn when it becomes unhappy** – Message and sound as soon as happiness drops to red.
 - **Debuffs on the pet**
 - **Icon size** *(Range 10–30)*
 - **Max debuffs** *(Range 1–8)*
@@ -375,11 +383,13 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 
 - **Flight bar (destination and remaining time)** – ZyborcUI measures the flight time on the first flight of a route – from the second flight on the bar shows the remaining time.
 - **Scale** *(Range 0.6–1.6)*
+- **Show arrival time** – Landing time next to the destination once the flight duration is known.
 
 #### Boss
 
 - **Boss health in percent**
 - **Boss cast bar** – Gold = interruptible, grey with shield = not interruptible.
+- **Compare with best time** – Next to the fight time: −0:12 green = time left to beat your best, +0:07 red = already slower.
 
 #### Pull
 
@@ -513,6 +523,7 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 - **Gold**
 - **Durability**
 - **Bags**
+- **Experience per hour** – XP per hour and time to level in this session. Click restarts, hidden at max level.
 - **Friends**
 - **Guild**
 - **FPS and latency**
@@ -613,6 +624,8 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 - **Keep last inputs across /reload** – The last 50 sent messages and commands per character – recall them with arrow up.
 - **Input stays in the last used channel (whispers, channels)**
 - **Sound on whisper**
+- **Highlight your own name** – When someone mentions you in group, guild or a channel, your name appears in the accent colour.
+- **Sound when someone mentions you**
 - **Chat buttons only on mouseover**
 
 ### Chat tabs

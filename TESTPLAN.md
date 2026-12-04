@@ -54,6 +54,20 @@ Rückmeldung je Punkt: **ok** / **Fehler (Text oder Screenshot)**; danach werte 
 - [ ] Taschen sortieren → „Bank ebenfalls gruppieren“ aus → Blizzards Raster (8 Spalten) sofort zurück; wieder an → Abschnitte.
 - [ ] Bestand je Charakter: nach Bankbesuch zeigt der Tooltip „Bank n“ (Bank wird jetzt über die Bankfächer gezählt).
 
+## Neu in 0.22.0 – Kleinigkeiten (/reload reicht)
+- [ ] Infoleiste: Kachel „EP“ (zuerst %, nach einer Minute mit Erfahrung „EP 12k/h“); Tooltip mit Stufe, Rest, Ausgeruht,
+      Sitzung, EP pro Stunde, Stufenaufstieg in …; Klick beginnt neu. Auf Höchststufe verschwindet die Kachel.
+- [ ] Kampfleiste beim Dungeonboss mit Bestzeit: neben der Zeit „−0:12“ grün, nach Überschreiten „+0:03“ rot.
+- [ ] Flug auf bekannter Strecke: „→ Ziel  an 14:32“. Flug → „Ankunftszeit anzeigen“ aus → nur Ziel.
+- [ ] Gruppe: Zielmarkierung auf ein Mitglied → Symbol mittig oben auf seinem Rahmen (auch Schlachtzug, Fokus, Boss, Begleiter).
+- [ ] Bereitschaftscheck: Sanduhr, dann Haken/Kreuz je Mitglied; ~8 s nach dem Ende weg. Schalter je Gruppe/Schlachtzug.
+- [ ] Chat: jemand schreibt deinen Namen in Gilde/Gruppe → Name in Akzentfarbe (Links bleiben anklickbar);
+      „Ton, wenn dich jemand nennt“ an → Ton, einmal pro Nachricht. Eigene Nachrichten unverändert.
+- [ ] Jäger: Begleiter wird unglücklich → Chatmeldung + rote Bildschirmmeldung + Ton (einmal).
+- [ ] Info: „Zustand der Module“ mit an/aus und Fehlerzahl, „Speicher von ZyborcUI“; „Speicher aufräumen“ meldet vorher/nachher.
+- [ ] `/zyui setup`: Schritt „Taschen & Chat“ (Taschen, Bank, Bestand, Chatfenster, Name, erkannte Addons), bei
+      „Rahmen“ der Begleiter-Rahmen; alles wirkt sofort.
+
 ## LightStep 0.21.0 (/reload reicht)
 - [ ] `/lstep report`: Fenster mit Bericht, Text markiert, Strg+C kopiert, Esc schließt. Im Kampf auch fehlerfrei.
 - [ ] `/lstep state` gibt wie vorher den Zustand im Chat aus.

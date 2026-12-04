@@ -21,6 +21,9 @@ ns.CHANGELOG = {
         L["Andere Addons: Läuft z. B. Baganator, Plater oder DialogueUI, schaltet ZyborcUI seinen Bereich einmal aus und sagt es. Wieder an unter Info → Andere Addons."],
         L["Info: „Fehlerbericht kopieren“ mit Version, Client, Modulen und Fehlern. Kampfleiste: Bestzeiten-Liste je Boss."],
         L["Bank: in dieselben Abschnitte wie die Tasche gruppiert (je Bankseite), abschaltbar unter Taschen sortieren."],
+        L["Infoleiste: Erfahrung pro Stunde mit Zeit bis zum Stufenaufstieg (Klick beginnt neu). Kampfleiste: Vergleich mit der Bestzeit während des Bosskampfs. Flugleiste: Ankunftszeit."],
+        L["Gruppe & Schlachtzug: Zielmarkierungen und Bereitschaftscheck auf den Rahmen. Chat: dein Name wird hervorgehoben, wenn dich jemand nennt (Ton optional). Begleiter: Warnung, wenn er unglücklich wird."],
+        L["Info: Zustand der Module und Speicher von ZyborcUI. Einrichtung: neuer Schritt „Taschen & Chat“, Begleiter-Rahmen bei den Rahmen."],
     } },
     { "0.21.5", {
         L["Ziel- und Eigenrahmen zeigen die Zielmarkierung (Totenkopf, Stern …) mittig auf der Oberkante – abschaltbar unter Rahmen."],

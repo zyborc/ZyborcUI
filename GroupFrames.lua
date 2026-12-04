@@ -19,6 +19,7 @@ local safe = ns.safe
 
 local G = ns:RegisterModule("Group", {}, "group")
 local buttons = {}
+local allButtons = {}   -- alle Knöpfe aus createButton (Gruppe, Schlachtzug, Fokus, Boss, Begleiter)
 G.buttons = buttons
 
 local UNITS = { "player", "party1", "party2", "party3", "party4" }
@@ -164,7 +165,18 @@ local function createButton(i, unit, parent, name, list, cfg, area)
     W.Panel(b.targetGlow, { 0, 0, 0, 0 }, C.gold)
     b.targetGlow:Hide()
 
+    -- Zielmarkierung mittig auf der Oberkante, Bereitschaftscheck mittig im Balken
+    b.raidIcon = top:CreateTexture(nil, "OVERLAY", nil, 2)
+    b.raidIcon:SetSize(14, 14)
+    b.raidIcon:SetPoint("CENTER", b, "TOP", 0, 0)
+    b.raidIcon:Hide()
+    b.ready = top:CreateTexture(nil, "OVERLAY", nil, 3)
+    b.ready:SetSize(18, 18)
+    b.ready:SetPoint("CENTER", hb, "CENTER", 0, 0)
+    b.ready:Hide()
+
     list[i] = b
+    allButtons[#allButtons + 1] = b
     if ns.ClickCast then ns.ClickCast:Register(b, area or "group") end
     return b
 end
@@ -389,6 +401,64 @@ local function UpdateRange(b)
     b.body:SetAlpha(1)
 end
 
+local function UpdateRaidIcon(b)
+    if b.preview then return end
+    if cfgOf(b).raidIcon ~= false and readable(UnitExists, b.unit) then W.SetRaidIcon(b.raidIcon, b.unit) else b.raidIcon:Hide() end
+end
+
+-- Bereitschaftscheck: Blizzards Symbole; nach dem Ende noch ein paar Sekunden stehen lassen
+local READY_TEX = {
+    ready = _G.READY_CHECK_READY_TEXTURE or "Interface\\RaidFrame\\ReadyCheck-Ready",
+    notready = _G.READY_CHECK_NOT_READY_TEXTURE or "Interface\\RaidFrame\\ReadyCheck-NotReady",
+    waiting = _G.READY_CHECK_WAITING_TEXTURE or "Interface\\RaidFrame\\ReadyCheck-Waiting",
+}
+local readyShown = false
+local readyStatus = {}
+
+local function UpdateReady(b)
+    if b.preview or not readyShown or cfgOf(b).readyCheck == false then b.ready:Hide() return end
+    local st = readable(GetReadyCheckStatus, b.unit)
+    if st then readyStatus[b.unit] = st else st = readyStatus[b.unit] end
+    local tex = st and READY_TEX[st]
+    if tex then
+        b.ready:SetTexture(tex)
+        b.ready:Show()
+    else
+        b.ready:Hide()
+    end
+end
+
+do
+    local ev = CreateFrame("Frame")
+    for _, e in ipairs({ "RAID_TARGET_UPDATE", "READY_CHECK", "READY_CHECK_CONFIRM", "READY_CHECK_FINISHED",
+            "GROUP_ROSTER_UPDATE" }) do
+        pcall(ev.RegisterEvent, ev, e)
+    end
+    local token = 0
+    ev:SetScript("OnEvent", function(_, event)
+        if event == "READY_CHECK" then
+            readyShown = true
+            wipe(readyStatus)
+            token = token + 1
+        elseif event == "READY_CHECK_FINISHED" then
+            -- Unbeantwortete als "nicht bereit" stehen lassen, nach 8 Sekunden ausblenden
+            for _, b in ipairs(allButtons) do
+                if readyStatus[b.unit] == "waiting" then readyStatus[b.unit] = "notready" end
+            end
+            local mine = token
+            C_Timer.After(8, function()
+                if mine ~= token then return end
+                readyShown = false
+                for _, b in ipairs(allButtons) do UpdateReady(b) end
+            end)
+        end
+        for _, b in ipairs(allButtons) do
+            if event == "RAID_TARGET_UPDATE" or event == "GROUP_ROSTER_UPDATE" then UpdateRaidIcon(b) end
+            if event ~= "RAID_TARGET_UPDATE" then UpdateReady(b) end
+        end
+    end)
+end
+
 local function UpdateAll(b)
     if b.preview then return end
     if not readable(UnitExists, b.unit) then return end
@@ -398,6 +468,8 @@ local function UpdateAll(b)
     UpdatePower(b)
     UpdateTarget(b)
     UpdateRange(b)
+    UpdateRaidIcon(b)
+    UpdateReady(b)
 end
 G.UpdateAll = UpdateAll
 

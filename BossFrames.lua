@@ -133,6 +133,17 @@ local function updateHappiness(b)
             if ok and not ns.isSecret(v) and type(v) == "number" then h = v end
         end
     end
+    -- Warnung, wenn der Begleiter unglücklich wird (einmal je Wechsel, nicht in der Vorschau)
+    if not b.preview then
+        if h == 1 and B.lastHappy and B.lastHappy > 1 and popt().unhappyWarn ~= false then
+            ns:Print(L["Dein Begleiter ist unglücklich – füttern!"])
+            if SOUNDKIT and SOUNDKIT.RAID_WARNING then PlaySound(SOUNDKIT.RAID_WARNING, "Master") end
+            if UIErrorsFrame and UIErrorsFrame.AddMessage then
+                pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, L["Dein Begleiter ist unglücklich – füttern!"], 1, 0.35, 0.35)
+            end
+        end
+        B.lastHappy = h
+    end
     local col = h and HAPPY[h]
     if col then
         dot.fill:SetColorTexture(rgba(col))

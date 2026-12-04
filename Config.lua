@@ -437,6 +437,7 @@ local function compactFrameItems(p, withSpacing)
         choice(p .. "healthText", L["Lebens-Text"], HEALTH_TEXT),
         choice(p .. "healthColor", L["Farbe des Lebensbalkens"], HEALTH_COLOR),
         check(p .. "absorbs", L["Schilde anzeigen"]),
+        check(p .. "raidIcon", L["Zielmarkierung (Totenkopf usw.)"]),
         check(p .. "castbar", L["Zauberleiste"], L["Gold = unterbrechbar, grau mit Schild = nicht unterbrechbar."]),
         slider(p .. "castHeight", L["Höhe der Zauberleiste"], 8, 28, 1, "%d"),
         check(p .. "castIcon", L["Zaubersymbol anzeigen"]),
@@ -546,6 +547,8 @@ local function buildPages()
                 header(L["Weiteres"]),
                 check("group.role", L["Rollen-Symbol (Tank, Heiler, Schaden)"]),
                 check("group.range", L["Außer Reichweite abblenden"]),
+                check("group.raidIcon", L["Zielmarkierung (Totenkopf usw.)"]),
+                check("group.readyCheck", L["Bereitschaftscheck anzeigen"], L["Haken, Kreuz oder Sanduhr auf jedem Mitglied, solange ein Bereitschaftscheck läuft (und kurz danach)."]),
                 slider("group.rangeAlpha", L["Deckkraft außer Reichweite"], 0.1, 1, 0.05, "%.2f"),
                 check("group.debuffs", L["Debuffs anzeigen"], L["Unten rechts im Lebensbalken, von Blizzard gezeichnet – auch im Kampf."]),
                 check("group.dispelOnly", L["Nur Debuffs, die du entfernen kannst"]),
@@ -583,6 +586,8 @@ local function buildPages()
                 header(L["Weiteres"]),
                 check("raid.role", L["Rollen-Symbol (Tank, Heiler, Schaden)"]),
                 check("raid.range", L["Außer Reichweite abblenden"]),
+                check("raid.raidIcon", L["Zielmarkierung (Totenkopf usw.)"]),
+                check("raid.readyCheck", L["Bereitschaftscheck anzeigen"], L["Haken, Kreuz oder Sanduhr auf jedem Mitglied, solange ein Bereitschaftscheck läuft (und kurz danach)."]),
                 slider("raid.rangeAlpha", L["Deckkraft außer Reichweite"], 0.1, 1, 0.05, "%.2f"),
                 check("raid.debuffs", L["Debuffs anzeigen"]),
                 check("raid.dispelOnly", L["Nur Debuffs, die du entfernen kannst"]),
@@ -625,7 +630,9 @@ local function buildPages()
                 choice("pet.healthColor", L["Farbe des Lebensbalkens"], HEALTH_COLOR),
                 check("pet.healPred", L["Eingehende Heilung anzeigen"]),
                 check("pet.absorbs", L["Schilde anzeigen"]),
+                check("pet.raidIcon", L["Zielmarkierung (Totenkopf usw.)"]),
                 check("pet.happiness", L["Zufriedenheit (Jäger)"], L["Kästchen oben rechts: grün = glücklich, gelb = zufrieden, rot = unglücklich. Fehlt, wenn das Spiel den Wert nicht verrät."]),
+                check("pet.unhappyWarn", L["Warnen, wenn er unglücklich wird"], L["Meldung und Ton, sobald die Zufriedenheit auf Rot fällt."]),
                 check("pet.debuffs", L["Debuffs am Begleiter"]),
                 slider("pet.debuffSize", L["Symbolgröße"], 10, 30, 1, "%d"),
                 slider("pet.debuffMax", L["Höchstens Debuffs"], 1, 8, 1, "%d"),
@@ -698,9 +705,11 @@ local function buildPages()
                 header(L["Flug"]),
                 check("flight.enabled", L["Flugleiste (Ziel und Restzeit)"], L["Die Flugdauer misst ZyborcUI beim ersten Flug einer Strecke – ab dem zweiten Flug zeigt die Leiste die Restzeit."]),
                 slider("flight.scale", L["Größe"], 0.6, 1.6, 0.05, "%.2f"),
+                check("flight.eta", L["Ankunftszeit anzeigen"], L["Uhrzeit der Landung neben dem Ziel, sobald die Flugdauer bekannt ist."]),
                 header(L["Boss"]),
                 check("combat.bossHealth", L["Boss-Leben in Prozent"]),
                 check("combat.bossCast", L["Boss-Zauberleiste"], L["Gold = unterbrechbar, grau mit Schild = nicht unterbrechbar."]),
+                check("combat.pace", L["Vergleich mit der Bestzeit"], L["Neben der Kampfzeit: −0:12 grün = so viel Zeit bleibt bis zur Bestzeit, +0:07 rot = schon langsamer."]),
                 header(L["Pull"]),
                 check("combat.pullButton", L["Pull-Knopf"], L["Startet Blizzards Countdown für die ganze Gruppe (Anführer/Assistent). Rechtsklick bricht ab. Auch /zyui pull 10"]),
                 slider("combat.pullSeconds", L["Pull-Sekunden"], 3, 20, 1, "%d"),
@@ -899,6 +908,8 @@ local function buildPages()
                 check("chat.inputHistory", L["Letzte Eingaben über /reload behalten"], L["Die letzten 50 gesendeten Nachrichten und Befehle je Charakter – mit Pfeil hoch wieder abrufen."]),
                 check("chat.sticky", L["Eingabe bleibt im zuletzt genutzten Kanal (Flüstern, Kanäle)"]),
                 check("chat.whisperSound", L["Ton bei Flüstern"]),
+                check("chat.mention", L["Eigenen Namen hervorheben"], L["Nennt dich jemand in Gruppe, Gilde oder einem Kanal, steht dein Name in Akzentfarbe."]),
+                check("chat.mentionSound", L["Ton, wenn dich jemand nennt"]),
                 check("chat.hideButtons", L["Chat-Knöpfe nur bei Maus darüber"]),
             },
         },
@@ -940,6 +951,7 @@ local function buildPages()
                 check("infobar.tiles.gold", L["Gold"]),
                 check("infobar.tiles.durability", L["Haltbarkeit"]),
                 check("infobar.tiles.bags", L["Taschen"]),
+                check("infobar.tiles.xp", L["Erfahrung pro Stunde"], L["EP pro Stunde und Zeit bis zum Stufenaufstieg in dieser Sitzung. Klick beginnt neu, auf Höchststufe ausgeblendet."]),
                 check("infobar.tiles.friends", L["Freunde"]),
                 check("infobar.tiles.guild", L["Gilde"]),
                 check("infobar.tiles.perf", L["FPS und Latenz"]),
@@ -1172,7 +1184,8 @@ local DEPEND_RULES = {
     playerBuffMax = "playerBuffs", targetBuffMax = "targetBuffs",
     playerDebuffMax = "player", playerSize = "player", playerBuffs = "player",
     targetMineMax = "target", targetOtherMax = "target", targetSize = "target", targetBuffs = "target",
-    highlightOwn = "target",
+    highlightOwn = "target", mentionSound = "mention",
+    unhappyWarn = "happiness",
 }
 
 local function isOn(v)
@@ -1562,6 +1575,59 @@ local function buildInfo(page)
         page:Add(ButtonRow(page, btns))
         page:Add(Note(page, L["Läuft ein anderes Addon für denselben Bereich, schaltet ZyborcUI seinen Teil beim ersten Start einmal aus. Beides gleichzeitig kann doppelt zeichnen oder sich stören."]))
     end
+    page:Add(Heading(page, L["Zustand der Module"]))
+    page:Add(Para(page, function()
+        -- Namen der Module aus der Seite „Module“ (Schalter modules.*), Fehler je Bereich aus dem Protokoll
+        local labels, order = {}, {}
+        for _, pg in ipairs(PAGES or {}) do
+            for _, it in ipairs(pg.items or {}) do
+                local t = type(it) == "table" and type(it.key) == "string" and it.key:match("^modules%.(.+)$")
+                if t and not labels[t] then labels[t] = it.label; order[#order + 1] = t end
+            end
+        end
+        local errs = {}
+        for site, e in pairs((ns.global and ns.global.errors) or {}) do
+            local k = site:gsub("^undo:", ""):match("^(%a+)")
+            if k then errs[k] = (errs[k] or 0) + (e.n or 1) end
+        end
+        local out = {}
+        for _, t in ipairs(order) do
+            local on = ns.db.modules[t] ~= false
+            local line = string.format("%s: %s", labels[t] or t, on and ("|cff5ad67a" .. L["an"] .. "|r") or ("|cff8f9bb3" .. L["aus"] .. "|r"))
+            if errs[t] and errs[t] > 0 then line = line .. string.format("  |cffe06060" .. L["%d Fehler"] .. "|r", errs[t]) end
+            out[#out + 1] = line
+        end
+        -- Sonderfälle ohne eigenen Modul-Schalter
+        local B = ns.Bags
+        if B then
+            out[#out + 1] = string.format("%s: %s", L["Taschen gruppieren"], B:Active() and L["an"] or L["aus"])
+                .. ((errs.bags or 0) > 0 and string.format("  |cffe06060" .. L["%d Fehler"] .. "|r", errs.bags) or "")
+        end
+        if ns.Chat and ns.Chat.Replacement and ns.Chat:Replacement() then
+            out[#out + 1] = string.format(L["Chat: von %s gezeichnet"], ns.Chat:Replacement())
+        end
+        if UpdateAddOnMemoryUsage and GetAddOnMemoryUsage then
+            pcall(UpdateAddOnMemoryUsage)
+            local ok, kb = pcall(GetAddOnMemoryUsage, "ZyborcUI")
+            if ok and type(kb) == "number" then
+                out[#out + 1] = ""
+                out[#out + 1] = string.format(L["Speicher von ZyborcUI: %.1f MB"], kb / 1024)
+            end
+        end
+        return table.concat(out, "\n")
+    end, P.dim))
+    page:Add(ButtonRow(page, {
+        { label = L["Speicher aufräumen"], kind = "ghost", fn = function()
+            if not (UpdateAddOnMemoryUsage and GetAddOnMemoryUsage) then return end
+            UpdateAddOnMemoryUsage()
+            local before = GetAddOnMemoryUsage("ZyborcUI") or 0
+            collectgarbage("collect")
+            UpdateAddOnMemoryUsage()
+            local after = GetAddOnMemoryUsage("ZyborcUI") or 0
+            ns:Print(string.format(L["Speicher: %.1f MB → %.1f MB"], before / 1024, after / 1024))
+            page:Refresh()
+        end },
+    }))
     page:Add(Heading(page, L["Fehlerprotokoll"]))
     page:Add(Para(page, function()
         local errs = ns:ErrorLines()
@@ -3378,6 +3444,7 @@ local SETUP_STEPS = {
                 moduleCheck("group", L["Gruppenrahmen"], L["Du und bis zu vier Mitspieler, mit Klick-Zauber."]),
                 moduleCheck("raid", L["Schlachtzugsrahmen"]),
                 moduleCheck("boss", L["Fokus-, Boss- und Begleiter-Rahmen"]),
+                check("pet.enabled", L["Begleiter-Rahmen"], L["Haustier oder Diener unter dem Eigenrahmen (Jäger, Hexer)."]),
                 { type = "buttons", buttons = {
                     { label = L["Klick-Zauber für deine Klasse vorschlagen"], fn = function()
                         if ns.ClickCast then ns:Print(L["%d Klick-Zauber angelegt."], ns.ClickCast:Suggest()) end
@@ -3394,9 +3461,29 @@ local SETUP_STEPS = {
             return cardPage(body, {
                 check("skins.tooltips", L["Tooltips im ZyborcUI-Stil"]),
                 check("chat.shortChannels", L["Kurze Kanalnamen"], L["[G] Gilde, [P] Gruppe, [R] Schlachtzug, [W] Flüstern."]),
-                moduleCheck("infobar", L["Infoleiste"], L["Gold, Haltbarkeit, Taschen, Freunde, Gilde, Leistung und Uhr."]),
+                moduleCheck("infobar", L["Infoleiste"], L["Gold, Haltbarkeit, Taschen, Erfahrung pro Stunde, Freunde, Gilde, Leistung und Uhr."]),
                 check("auto.sellJunk", L["Graue Gegenstände beim Händler verkaufen"]),
                 check("auto.repair", L["Beim Händler automatisch reparieren"]),
+            })
+        end,
+    },
+    {
+        nav = L["Taschen & Chat"], title = L["Taschen & Chat"],
+        sub = L["Ordnung in Tasche und Bank, ein modernes Chatfenster und was ZyborcUI über deine anderen Charaktere weiß."],
+        build = function(body)
+            return cardPage(body, {
+                check("bagsort.enabled", L["Taschen gruppieren"], L["Ordnet Blizzards eigene Taschenplätze in Abschnitte – Benutzen, Ziehen, Verkaufen und Tränke im Kampf funktionieren wie immer."]),
+                check("bagsort.bank", L["Bank ebenfalls gruppieren"]),
+                check("tooltip.altItems", L["Bestand deiner Charaktere"], L["Zeigt bei Gegenständen, wie viele deine anderen Charaktere in Taschen, Bank, Post oder angelegt haben. Bank und Post werden beim Öffnen gezählt."]),
+                moduleCheck("chatwin", L["Modernes Chatfenster"], L["Kanäle als Leiste links, Nachrichten nach Absender mit Bild. Blizzards Chat bleibt unsichtbar im Hintergrund."]),
+                check("chat.mention", L["Eigenen Namen hervorheben"], L["Nennt dich jemand in Gruppe, Gilde oder einem Kanal, steht dein Name in Akzentfarbe."]),
+                note(function()
+                    local list = ns:Conflicts()
+                    if #list == 0 then return L["Kein Addon erkannt, das einen ZyborcUI-Bereich ersetzt."] end
+                    local names = {}
+                    for i, it in ipairs(list) do names[i] = it.addon .. " → " .. L[it.c.label] end
+                    return L["Diese Addons übernehmen einen Bereich (ZyborcUI hält sich dort heraus):"] .. " " .. table.concat(names, ", ")
+                end),
             })
         end,
     },

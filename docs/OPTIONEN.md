@@ -168,6 +168,8 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 
 - **Rollen-Symbol (Tank, Heiler, Schaden)**
 - **Außer Reichweite abblenden**
+- **Zielmarkierung (Totenkopf usw.)**
+- **Bereitschaftscheck anzeigen** – Haken, Kreuz oder Sanduhr auf jedem Mitglied, solange ein Bereitschaftscheck läuft (und kurz danach).
 - **Deckkraft außer Reichweite** *(Bereich 0.1–1)*
 - **Debuffs anzeigen** – Unten rechts im Lebensbalken, von Blizzard gezeichnet – auch im Kampf.
 - **Nur Debuffs, die du entfernen kannst**
@@ -213,6 +215,8 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 
 - **Rollen-Symbol (Tank, Heiler, Schaden)**
 - **Außer Reichweite abblenden**
+- **Zielmarkierung (Totenkopf usw.)**
+- **Bereitschaftscheck anzeigen** – Haken, Kreuz oder Sanduhr auf jedem Mitglied, solange ein Bereitschaftscheck läuft (und kurz danach).
 - **Deckkraft außer Reichweite** *(Bereich 0.1–1)*
 - **Debuffs anzeigen**
 - **Nur Debuffs, die du entfernen kannst**
@@ -241,6 +245,7 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 - **Lebens-Text** *(Auswahl: Wert + %, Wert / Max, Wert / Max + %, Wert, Prozent, Fehlt, Aus)*
 - **Farbe des Lebensbalkens** *(Auswahl: Klasse/Gesinnung, Nach Leben, Dunkel)*
 - **Schilde anzeigen**
+- **Zielmarkierung (Totenkopf usw.)**
 - **Zauberleiste** – Gold = unterbrechbar, grau mit Schild = nicht unterbrechbar.
 - **Höhe der Zauberleiste** *(Bereich 8–28)*
 - **Zaubersymbol anzeigen**
@@ -262,6 +267,7 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 - **Lebens-Text** *(Auswahl: Wert + %, Wert / Max, Wert / Max + %, Wert, Prozent, Fehlt, Aus)*
 - **Farbe des Lebensbalkens** *(Auswahl: Klasse/Gesinnung, Nach Leben, Dunkel)*
 - **Schilde anzeigen**
+- **Zielmarkierung (Totenkopf usw.)**
 - **Zauberleiste** – Gold = unterbrechbar, grau mit Schild = nicht unterbrechbar.
 - **Höhe der Zauberleiste** *(Bereich 8–28)*
 - **Zaubersymbol anzeigen**
@@ -287,7 +293,9 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 - **Farbe des Lebensbalkens** *(Auswahl: Klasse/Gesinnung, Nach Leben, Dunkel)*
 - **Eingehende Heilung anzeigen**
 - **Schilde anzeigen**
+- **Zielmarkierung (Totenkopf usw.)**
 - **Zufriedenheit (Jäger)** – Kästchen oben rechts: grün = glücklich, gelb = zufrieden, rot = unglücklich. Fehlt, wenn das Spiel den Wert nicht verrät.
+- **Warnen, wenn er unglücklich wird** – Meldung und Ton, sobald die Zufriedenheit auf Rot fällt.
 - **Debuffs am Begleiter**
 - **Symbolgröße** *(Bereich 10–30)*
 - **Höchstens Debuffs** *(Bereich 1–8)*
@@ -375,11 +383,13 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 
 - **Flugleiste (Ziel und Restzeit)** – Die Flugdauer misst ZyborcUI beim ersten Flug einer Strecke – ab dem zweiten Flug zeigt die Leiste die Restzeit.
 - **Größe** *(Bereich 0.6–1.6)*
+- **Ankunftszeit anzeigen** – Uhrzeit der Landung neben dem Ziel, sobald die Flugdauer bekannt ist.
 
 #### Boss
 
 - **Boss-Leben in Prozent**
 - **Boss-Zauberleiste** – Gold = unterbrechbar, grau mit Schild = nicht unterbrechbar.
+- **Vergleich mit der Bestzeit** – Neben der Kampfzeit: −0:12 grün = so viel Zeit bleibt bis zur Bestzeit, +0:07 rot = schon langsamer.
 
 #### Pull
 
@@ -513,6 +523,7 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 - **Gold**
 - **Haltbarkeit**
 - **Taschen**
+- **Erfahrung pro Stunde** – EP pro Stunde und Zeit bis zum Stufenaufstieg in dieser Sitzung. Klick beginnt neu, auf Höchststufe ausgeblendet.
 - **Freunde**
 - **Gilde**
 - **FPS und Latenz**
@@ -613,6 +624,8 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 - **Letzte Eingaben über /reload behalten** – Die letzten 50 gesendeten Nachrichten und Befehle je Charakter – mit Pfeil hoch wieder abrufen.
 - **Eingabe bleibt im zuletzt genutzten Kanal (Flüstern, Kanäle)**
 - **Ton bei Flüstern**
+- **Eigenen Namen hervorheben** – Nennt dich jemand in Gruppe, Gilde oder einem Kanal, steht dein Name in Akzentfarbe.
+- **Ton, wenn dich jemand nennt**
 - **Chat-Knöpfe nur bei Maus darüber**
 
 ### Chat-Reiter

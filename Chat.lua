@@ -325,6 +325,83 @@ local URL_EVENTS = { "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_GUILD", "CHAT_MS
     "CHAT_MSG_INSTANCE_CHAT_LEADER", "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM", "CHAT_MSG_BN_WHISPER",
     "CHAT_MSG_BN_WHISPER_INFORM", "CHAT_MSG_CHANNEL", "CHAT_MSG_COMMUNITIES_CHANNEL", "CHAT_MSG_SYSTEM" }
 
+---------------------------------------------------------------------------
+-- Eigener Name in Gruppe/Gilde/Kanälen: in Akzentfarbe, auf Wunsch mit Ton. Links (|H…|h…|h) bleiben unberührt,
+-- eigene Nachrichten und Flüstern (gehen ohnehin an dich) zählen nicht. Filter laufen je Chatfenster → Ton nur
+-- einmal je Nachricht (lineID).
+---------------------------------------------------------------------------
+
+local MENTION_EVENTS = { "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_PARTY",
+    "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER", "CHAT_MSG_RAID_WARNING", "CHAT_MSG_INSTANCE_CHAT",
+    "CHAT_MSG_INSTANCE_CHAT_LEADER", "CHAT_MSG_CHANNEL", "CHAT_MSG_COMMUNITIES_CHANNEL" }
+
+local function mentionsOn()
+    if not (ns.db and ns.db.chat and ns.db.chat.mention ~= false) or Chat:Replacement() then return false end
+    return ns:ModuleEnabled(Chat) or (ns.ChatWindow and ns:ModuleEnabled(ns.ChatWindow)) or false
+end
+
+local function isWordByte(b) return b and (b:find("[%w\128-\255]") ~= nil) end
+
+-- Namen in einem Textstück (ohne Links) einfärben; liefert Text und ob etwas gefunden wurde
+local function markName(text, name, hex)
+    local lowText, lowName = text:lower(), name:lower()
+    local out, pos, found = {}, 1, false
+    while true do
+        local s, e = lowText:find(lowName, pos, true)
+        if not s then break end
+        local before = s > 1 and text:sub(s - 1, s - 1) or nil
+        local after = text:sub(e + 1, e + 1)
+        if not isWordByte(before) and not isWordByte(after ~= "" and after or nil) then
+            out[#out + 1] = text:sub(pos, s - 1)
+            out[#out + 1] = "|cff" .. hex .. text:sub(s, e) .. "|r"
+            found = true
+        else
+            out[#out + 1] = text:sub(pos, e)
+        end
+        pos = e + 1
+    end
+    out[#out + 1] = text:sub(pos)
+    return table.concat(out), found
+end
+
+local function highlightMention(msg)
+    local name = UnitName("player")
+    if not (plain(msg) and plain(name)) or #name < 2 then return msg, false end
+    local c = ns.Theme.color.gold
+    local hex = string.format("%02x%02x%02x", c[1] * 255, c[2] * 255, c[3] * 255)
+    local out, pos, any = {}, 1, false
+    while true do
+        local s, e = msg:find("|H.-|h.-|h", pos)
+        local part = msg:sub(pos, (s or 0) - 1)
+        if not s then part = msg:sub(pos) end
+        local marked, found = markName(part, name, hex)
+        out[#out + 1] = marked
+        any = any or found
+        if not s then break end
+        out[#out + 1] = msg:sub(s, e)
+        pos = e + 1
+    end
+    return table.concat(out), any
+end
+Chat.HighlightMention = highlightMention
+
+local lastMentionLine, lastMentionSound = nil, 0
+local function mentionFilter(_, _, msg, author, ...)
+    if not mentionsOn() then return false, msg, author, ... end
+    local me = UnitName("player")
+    if plain(author) and plain(me) and (author == me or author:match("^(.-)%-") == me) then
+        return false, msg, author, ...
+    end
+    local ok, res, found = pcall(highlightMention, msg)
+    if not (ok and found) then return false, msg, author, ... end
+    local lineID = select(9, ...)
+    if ns.db.chat.mentionSound and lineID ~= lastMentionLine and GetTime() - lastMentionSound > 2 then
+        lastMentionLine, lastMentionSound = lineID, GetTime()
+        if SOUNDKIT and SOUNDKIT.TELL_MESSAGE then PlaySound(SOUNDKIT.TELL_MESSAGE, "Master") end
+    end
+    return false, res, author, ...
+end
+
 -- Chat kopieren: alle lesbaren Zeilen eines Fensters
 function Chat:CopyFrame(cf)
     cf = cf or SELECTED_CHAT_FRAME or ChatFrame1
@@ -609,6 +686,7 @@ function Chat:InitLinks()
     if self.linksHooked then return end
     self.linksHooked = true
     for _, e in ipairs(URL_EVENTS) do addChatFilter(e, urlFilter) end
+    for _, e in ipairs(MENTION_EVENTS) do addChatFilter(e, mentionFilter) end
     local lastLink, lastAt = nil, 0
     local function onLink(link)
         if type(link) ~= "string" then return end

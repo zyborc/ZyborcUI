@@ -72,26 +72,28 @@ local DEFAULTS = {
     group = { scale = 1, width = 180, height = 46, spacing = 4, layout = "vertical", showPlayer = true, showSolo = false,
         hideInRaid = true, hideBlizzard = true, powerHeight = 4, fontSize = 11, healthText = "percent",
         healthColor = "class", healPred = true, absorbs = true, role = true, range = true, rangeAlpha = 0.45,
-        debuffs = true, debuffSize = 16, debuffMax = 3, dispelOnly = false, buffs = false, buffMax = 3 },
+        debuffs = true, debuffSize = 16, debuffMax = 3, dispelOnly = false, buffs = false, buffMax = 3, raidIcon = true,
+        readyCheck = true },
     -- Schlachtzug (raid1–40): kompaktes Raster, je Untergruppe eine Spalte (growth "columns") oder Zeile ("rows")
     raid = { scale = 1, width = 92, height = 42, spacing = 3, groupSpacing = 8, perColumn = 5, growth = "columns",
         sortBy = "group", showInParty = false, hideBlizzard = true, hideManager = false, powerHeight = 0, fontSize = 10,
         healthText = "deficit", healthColor = "class", healPred = true, absorbs = true, role = true, range = true,
-        rangeAlpha = 0.4, debuffs = true, debuffSize = 14, debuffMax = 2, dispelOnly = true },
+        rangeAlpha = 0.4, debuffs = true, debuffSize = 14, debuffMax = 2, dispelOnly = true, raidIcon = true, readyCheck = true },
     -- Fokus und Boss 1–5 (eigene Debuffs am Gegner, Zauberleiste darunter)
     focus = { enabled = true, scale = 1, width = 200, height = 36, powerHeight = 4, fontSize = 11, healthText = "percent",
         healthColor = "class", healPred = false, absorbs = true, role = false, range = false, rangeAlpha = 1,
         debuffs = true, debuffSize = 18, debuffMax = 4, auraFilter = "HARMFUL|PLAYER", hideBlizzard = true,
-        castbar = true, castHeight = 14, castIcon = true, castTime = true },
+        castbar = true, castHeight = 14, castIcon = true, castTime = true, raidIcon = true },
     boss = { enabled = true, scale = 1, width = 200, height = 36, spacing = 24, powerHeight = 4, fontSize = 11,
         healthText = "percent", healthColor = "class", healPred = false, absorbs = true, role = false, range = false,
         rangeAlpha = 1, debuffs = true, debuffSize = 18, debuffMax = 4, auraFilter = "HARMFUL|PLAYER", hideBlizzard = true,
-        castbar = true, castHeight = 14, castIcon = true, castTime = true },
+        castbar = true, castHeight = 14, castIcon = true, castTime = true, raidIcon = true },
     -- Begleiter (pet): hängt am Eigenrahmen (attach), solange kein Platz in pos.pet gespeichert ist
     pet = { enabled = true, hideBlizzard = true, attach = "below", attachGap = 6, scale = 1, width = 150, height = 28,
         powerHeight = 3, fontSize = 10, healthText = "percent", healthColor = "class", healPred = true, absorbs = true,
         role = false, range = false, rangeAlpha = 1, happiness = true, debuffs = true, debuffSize = 14, debuffMax = 3,
-        auraFilter = "HARMFUL", castbar = false, castHeight = 10, castIcon = false, castTime = false },
+        auraFilter = "HARMFUL", castbar = false, castHeight = 10, castIcon = false, castTime = false, raidIcon = true,
+        unhappyWarn = true },
     -- Namensplaketten (0.13): eigener Rahmen über Blizzards Plakette
     -- style: frame (ZyborcUI-Fläche, Standard), bar (nur Balken), dark (dunkler Balken, Name farbig)
     nameplates = { style = "frame", width = 140, height = 10, scale = 1, offsetY = 0, nameSize = 10, fontSize = 9, healthText = "percent",
@@ -101,14 +103,14 @@ local DEFAULTS = {
         questIcon = true, questProgress = false, stacking = true, overlapV = 1.1, maxDistance = 0 },
     -- Kampfleiste: show = always, combat (im Kampf + Nachlauf), instance (in Instanzen immer, sonst im Kampf)
     combat = { show = "instance", width = 260, scale = 1, linger = 8, pullButton = true, pullSeconds = 10,
-        bossCast = true, bossHealth = true },
+        bossCast = true, bossHealth = true, pace = true },
     -- Dialog-Modus (Gespräche/Quests als Geschichte)
     -- layout: side (hohe Seite rechts wie DialogueUI, Standard) oder bottom (Leiste unten)
     dialogue = { layout = "side", width = 760, sideWidth = 600, scale = 1, fontSize = 16, portrait = true, paged = true,
         typewriter = true, typeSpeed = 70, keys = true, autoSingle = false, questLevels = true, markValue = true,
         zoom = true, zoomDistance = 4, hideUI = true, shoulder = true, shoulderOffset = 1.2, minHeight = 560,
         focusNpc = true, focusStrength = 1 },
-    flight = { enabled = true, scale = 1 },
+    flight = { enabled = true, scale = 1, eta = true },
     -- modernes Chatfenster (Leiste links, Nachrichten nach Absender)
     chatwin = { width = 520, height = 320, scale = 1, alpha = 0.85, fontSize = 13, avatars = true, timestamps = true,
         combatCollapse = false, collapsed = false, hideNotFound = true },
@@ -121,7 +123,7 @@ local DEFAULTS = {
     -- Zusätze im Rechtsklick-Menü
     menus = { copyName = true, guildInvite = true, who = true, addFriend = true },
     infobar = { width = 620, height = 22, fontSize = 11, background = true, clock24 = true,
-        tiles = { gold = true, durability = true, bags = true, friends = true, guild = true, perf = true, clock = true } },
+        tiles = { gold = true, durability = true, bags = true, xp = true, friends = true, guild = true, perf = true, clock = true } },
     auto = { sellJunk = false, repair = false, guildRepair = true, fastLoot = false, afk = false },
     grid = { show = true, size = 32, snap = false },
     comfort = { minimapButton = true, moveWindows = true, mouseoverGroupOnly = false },
@@ -155,7 +157,7 @@ local DEFAULTS = {
         hideZoom = true, ring = true, collect = true, collectAngle = 180 },
     chat = { font = true, tabs = true, editBox = true, background = true, shortChannels = true, urls = true, copy = true,
         timestamps = false, timeFormat = "%H:%M ", history = true, historyLines = 100, wheel = true, arrows = true,
-        sticky = true, whisperSound = true, hideButtons = false, inputHistory = true },
+        sticky = true, whisperSound = true, hideButtons = false, inputHistory = true, mention = true, mentionSound = false },
 }
 ns.DEFAULTS = DEFAULTS
 
