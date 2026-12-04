@@ -634,5 +634,6 @@ end
 G.lib = {
     createButton = createButton, style = function(b) G:Style(b) end, updateAll = UpdateAll, updateTarget = UpdateTarget,
     updateRange = UpdateRange, updateHealth = UpdateHealth, updateName = UpdateName, updateColor = UpdateColor,
+    updatePower = UpdatePower,
     hookEvents = hookEvents, syncAuras = syncAuras, setRole = setRole, PREVIEW = PREVIEW,
 }

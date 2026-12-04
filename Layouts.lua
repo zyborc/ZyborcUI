@@ -13,7 +13,8 @@ local L = ns.L
 local LY = ns:RegisterModule("Layouts", {})
 
 -- Rahmen, deren Platz zum Layout gehört (Chat, Flüstern, Tooltip, Infoleiste, Dialog bleiben, wo du sie hast)
-local LAYOUT_POS = { "player", "target", "focus", "boss", "party", "raid", "combat" }
+-- pet ohne Platz in einer Vorlage = hängt am Eigenrahmen (BossFrames.lua)
+local LAYOUT_POS = { "player", "target", "pet", "focus", "boss", "party", "raid", "combat" }
 
 local LAYOUT_PATHS = {
     "scale",
@@ -26,6 +27,7 @@ local LAYOUT_PATHS = {
     "group.scale", "group.width", "group.height", "group.spacing", "group.layout", "group.fontSize",
     "raid.scale", "raid.width", "raid.height", "raid.spacing", "raid.groupSpacing", "raid.growth", "raid.fontSize",
     "focus.scale", "focus.width", "focus.height", "boss.scale", "boss.width", "boss.height", "boss.spacing",
+    "pet.scale", "pet.width", "pet.height",
     "nameplates.style", "nameplates.width", "nameplates.height", "nameplates.scale",
     "skins.actionStyle", "minimap.shape", "combat.width",
 }
@@ -250,6 +252,8 @@ function LY:Rects(def)
             return groups * w + (groups - 1) * gsp, 5 * h + 4 * sp, v("raid.scale") or 1
         elseif key == "focus" then
             return v("focus.width") or 200, v("focus.height") or 36, v("focus.scale") or 1
+        elseif key == "pet" then
+            return v("pet.width") or 150, v("pet.height") or 28, v("pet.scale") or 1
         elseif key == "boss" then
             local h, sp = v("boss.height") or 36, v("boss.spacing") or 24
             return v("boss.width") or 200, 3 * h + 2 * sp, v("boss.scale") or 1
@@ -261,7 +265,21 @@ function LY:Rects(def)
     for _, key in ipairs(LAYOUT_POS) do
         local p = (def.pos and def.pos[key]) or defaultPos(key, def)
         local w, h, s = size(key)
-        if p and w then
+        if key == "pet" and not p and w then
+            -- angedockt: am Rechteck des Eigenrahmens (wie BossFrames.lua ATTACH)
+            local pr
+            for _, r in ipairs(out) do if r.key == "player" then pr = r end end
+            if pr then
+                local sc = gs * (s or 1)
+                w, h = w * sc, h * sc
+                local gap = (LY:Value(def, "pet.attachGap") or 6) * sc
+                local side = LY:Value(def, "pet.attach")
+                local x, y = pr.x, pr.y - gap - h
+                if side == "above" then y = pr.y + pr.h + gap
+                elseif side == "left" then x, y = pr.x - gap - w, pr.y + pr.h - h end
+                out[#out + 1] = { key = key, x = x, y = y, w = w, h = h }
+            end
+        elseif p and w then
             local sc = gs * (s or 1)
             w, h = w * sc, h * sc
             local rel, pt = FRACT[p[2]] or FRACT.CENTER, FRACT[p[1]] or FRACT.CENTER

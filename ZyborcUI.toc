@@ -1,12 +1,12 @@
 ## Interface: 16001
 ## Title: ZyborcUI
-## Notes: Unified interface for WoW Forever (unit, party, raid, focus and boss frames with click casting, auras, bars, windows, tooltips, menus, minimap, chat, info bar, profiles). /zyui
-## Notes-deDE: Einheitliche Oberfläche für WoW Forever (Einheiten-, Gruppen-, Schlachtzugs-, Fokus- und Boss-Rahmen mit Klick-Zauber, Auren, Leisten, Fenster, Tooltips, Menüs, Minikarte, Chat, Infoleiste, Profile). /zyui
+## Notes: Unified interface for WoW Forever (unit, party, raid, focus, boss and pet frames with click casting, auras, bars, windows, tooltips, menus, minimap, chat, info bar, profiles). /zyui
+## Notes-deDE: Einheitliche Oberfläche für WoW Forever (Einheiten-, Gruppen-, Schlachtzugs-, Fokus-, Boss- und Begleiter-Rahmen mit Klick-Zauber, Auren, Leisten, Fenster, Tooltips, Menüs, Minikarte, Chat, Infoleiste, Profile). /zyui
 ## Author: Alex (zyborc)
 ## X-Website: https://github.com/zyborc/ZyborcUI
 ## X-License: GPL-3.0
 ## X-Curse-Project-ID: 1838048
-## Version: 0.21.5
+## Version: 0.22.0
 ## SavedVariables: ZyborcUIDB
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 ## AddonCompartmentFunc: ZyborcUI_OnAddonCompartmentClick

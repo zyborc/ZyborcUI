@@ -974,9 +974,11 @@ function UF:ApplyBlizzard()
         end
         if hideIt then
             -- Begleiter- und Totemleiste hängen am Blizzard-Eigenrahmen: sichtbar lassen
+            -- (PetFrame nicht, wenn der ZyborcUI-Begleiterrahmen ihn ausblendet – BossFrames.lua)
+            local petOwn = ns.Boss and ns.Boss.PetHidesBlizzard and ns.Boss:PetHidesBlizzard()
             for _, name in ipairs({ "PetFrame", "TotemFrame" }) do
                 local child = _G[name]
-                if child and child.GetParent and (child:GetParent() == ns.hiddenParent or child:GetParent() == PlayerFrame) then
+                if child and not (petOwn and name == "PetFrame") and child.GetParent and (child:GetParent() == ns.hiddenParent or child:GetParent() == PlayerFrame) then
                     pcall(child.SetParent, child, UIParent)
                 end
             end

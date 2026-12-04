@@ -86,6 +86,11 @@ local DEFAULTS = {
         healthText = "percent", healthColor = "class", healPred = false, absorbs = true, role = false, range = false,
         rangeAlpha = 1, debuffs = true, debuffSize = 18, debuffMax = 4, auraFilter = "HARMFUL|PLAYER", hideBlizzard = true,
         castbar = true, castHeight = 14, castIcon = true, castTime = true },
+    -- Begleiter (pet): hängt am Eigenrahmen (attach), solange kein Platz in pos.pet gespeichert ist
+    pet = { enabled = true, hideBlizzard = true, attach = "below", attachGap = 6, scale = 1, width = 150, height = 28,
+        powerHeight = 3, fontSize = 10, healthText = "percent", healthColor = "class", healPred = true, absorbs = true,
+        role = false, range = false, rangeAlpha = 1, happiness = true, debuffs = true, debuffSize = 14, debuffMax = 3,
+        auraFilter = "HARMFUL", castbar = false, castHeight = 10, castIcon = false, castTime = false },
     -- Namensplaketten (0.13): eigener Rahmen über Blizzards Plakette
     -- style: frame (ZyborcUI-Fläche, Standard), bar (nur Balken), dark (dunkler Balken, Name farbig)
     nameplates = { style = "frame", width = 140, height = 10, scale = 1, offsetY = 0, nameSize = 10, fontSize = 9, healthText = "percent",
@@ -805,6 +810,7 @@ end
 ns.movers = {}
 -- Verschiebe-Fläche → Seite im Einstellungsfenster (Rechtsklick)
 ns.MOVER_PAGES = { player = "player", target = "target", party = "group", raid = "raid", focus = "boss", boss = "boss",
+    pet = "boss",
     combat = "combat", flight = "combat", infobar = "infobar", messenger = "chat", chatwin = "chattabs", tooltip = "tooltips",
     dialogue = "dialogue" }
 
@@ -1108,8 +1114,8 @@ function ns:ShowBlizzardFrame(frame)
     pcall(frame.SetParent, frame, info.parent or UIParent)
     if frame == PlayerFrame then
         pcall(frame.Show, frame)
-    elseif frame == TargetFrame then
-        local ok, exists = pcall(UnitExists, "target")
+    elseif frame == TargetFrame or frame == PetFrame then
+        local ok, exists = pcall(UnitExists, frame == PetFrame and "pet" or "target")
         if ok and exists == true then pcall(frame.Show, frame) end
     end
 end

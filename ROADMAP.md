@@ -1,6 +1,6 @@
 # ZyborcUI – Fahrplan
 
-Stand: 04.12.2026, Version 0.21.5 (letzter Release v0.21.4). Der alte Stufenplan (0.12–0.19) ist komplett
+Stand: 04.12.2026, Version 0.22.0 (letzter Release v0.21.4). Der alte Stufenplan (0.12–0.19) ist komplett
 umgesetzt; er steht in der Git-Geschichte dieser Datei. Gemessene Einschränkungen und technische Details: CLAUDE.md
 im Projektordner. Was im Spiel noch zu prüfen ist: TESTPLAN.md.
 
@@ -32,19 +32,18 @@ Grundregeln für jedes Modul (gemessen, siehe CLAUDE.md):
 | 0.20 | Neues Einstellungsfenster (ConfigKit), ein runder Stil für alle Fenster, Chat-Reiter-Editor |
 | 0.21.0–0.21.4 | Erste öffentliche Fassung (GitHub + CurseForge 1838048), Questbuch/Weltkarte, Charakter-Reiter, Mouseover nur in Gruppen, Chat-Links über ChatFrameUtil, Battle.net-Flüstern über BattleTag |
 | 0.21.5 (unveröffentlicht) | Zielmarkierung an Ziel-/Eigenrahmen, Leben im ToT-Chip, Quest-Markierung in der Tasche, Chatfenster ohne Textmaße (Instanz), Eingabeverlauf überspringt /tar, /cast … |
+| 0.22.0 (unveröffentlicht) | Begleiter-Rahmen (BossFrames.lua): hängt am Eigenrahmen bis zum Wegziehen, Zufriedenheit (Jäger), Debuffs, optionale Zauberleiste; Blizzards PetFrame ausgeblendet |
 
 ## Als Nächstes (Reihenfolge)
 
-1. **0.21.5 im Spiel prüfen** (TESTPLAN.md → „Neu in 0.21.5“), dann Release – nur auf Ansage.
+1. **0.21.5 und 0.22.0 im Spiel prüfen** (TESTPLAN.md → „Neu in …“), dann Release – nur auf Ansage.
 2. **Gruppen-Tests nachholen**, sobald sich Gelegenheit ergibt: echter Schlachtzug, Dungeonboss mit Boss-Rahmen,
    Plaketten Hinrichten/Zauberleiste im Kampf (TESTPLAN.md → „Braucht Gruppe/Instanz“).
-3. **Haustier-Rahmen** – einziger Einheitenrahmen, der noch von Blizzard kommt (PetFrame bleibt bisher sichtbar).
-   Klein, aus UF.lib: Leben, Name, Glück/Fokus, Zauberleiste; Klick = anwählen. Wichtig für Hexer/Jäger.
-4. **Gegenstände aller Charaktere** im Tooltip und in der Tasche („Zybobanko: 20 · Zyborc: 3“): Taschen, Bank und
+3. **Gegenstände aller Charaktere** im Tooltip und in der Tasche („Zybobanko: 20 · Zyborc: 3“): Taschen, Bank und
    Post je Charakter in `global` speichern (beim Schließen bzw. BANKFRAME_CLOSED), Tooltip-Zeile über
    TooltipDataProcessor. Gold je Charakter gibt es schon (`global.gold`).
-5. **Bank im Abschnitts-Stil** der Tasche (Bags.lua wiederverwenden), danach optional Gildenbank nur einkleiden.
-6. **Andere Addons erkennen** und das jeweilige Modul dann nicht anfassen: Taschen (Baganator, Bagnon, AdiBags),
+4. **Bank im Abschnitts-Stil** der Tasche (Bags.lua wiederverwenden), danach optional Gildenbank nur einkleiden.
+5. **Andere Addons erkennen** und das jeweilige Modul dann nicht anfassen: Taschen (Baganator, Bagnon, AdiBags),
    Plaketten (Plater, Kui, TidyPlates), Freundesliste (BetterFriendlist), Tooltips (TipTac), Einheitenrahmen
    (ElvUI, Shadowed, oUF-Layouts). Chat macht das bereits (Chattynator, Prat, Glass, ElvUI) – gleiche Hilfsfunktion
    für alle, Hinweis auf der Info-Seite und beim Einrichten.
@@ -66,6 +65,7 @@ Grundregeln für jedes Modul (gemessen, siehe CLAUDE.md):
 - Gruppen-Leben/-Debuffs im Schlachtzug unter der Einschränkung „Encounter“.
 - Tooltip-Einheitendaten im Kampf (Gilde, Ziel, Stufe – geheim?).
 - Ob eingekleidete Blizzard-Fenster (Taschen, Charakter) im Kampf weiter fehlerfrei öffnen (bisher keine Fehler gemeldet).
+- Begleiter: Ist `GetPetHappiness` in Forever vorhanden und im Kampf lesbar? Sind Begleiter-Leben/-Zauber geheim?
 - Boss-Rahmen: boss1–5-Leben/-Zauber in Dungeons (CombatBar zeichnet Begegnungen schon auf, die Rahmen selbst sind
   noch nicht gesehen).
 

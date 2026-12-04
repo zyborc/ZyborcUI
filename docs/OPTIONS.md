@@ -65,6 +65,7 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 #### Content
 
 - **Portrait** – 3D head: animated model. Picture: classic 2D portrait. Class: class icon for players. *(Choices: 3D head, Picture, Class, Off)*
+- **Raid marker (skull etc.)** – Centred on the top edge of the frame.
 - **Combo points** – Only for classes with combo points (rogue, druid in cat form).
 
 ### Target frame
@@ -96,6 +97,7 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 #### Content
 
 - **Portrait** – 3D head: animated model. Picture: classic 2D portrait. Class: class icon for players. *(Choices: 3D head, Picture, Class, Off)*
+- **Raid marker (skull etc.)** – Centred on the top edge of the frame.
 
 #### Cast bar
 
@@ -108,6 +110,7 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 
 - **Target of target (ToT) above the target frame** – Showing/hiding takes effect after combat.
 - **Width** *(Range 80–240)*
+- **Show health** – Thin health bar and percentage – coloured like the target frame. Height changes only after combat.
 
 ### Auras
 
@@ -217,9 +220,9 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 - **Max debuffs** *(Range 1–5)*
 > Click spells apply here too ("Click casting" page).
 
-### Focus & boss
+### Focus, boss & pet
 
-*Focus frame and boss 1–5 with cast bar and your debuffs.*
+*Focus frame, boss 1–5 and your pet – compact frames with cast bar and debuffs.*
 
 #### Display
 
@@ -267,6 +270,31 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 - **Icon size** *(Range 10–30)*
 - **Max debuffs** *(Range 1–8)*
 > Boss frames: left-click targets, right-click opens the menu – healing bindings don't apply there.
+
+#### Pet
+
+- **Pet frame** – Frame for your pet or minion: health, resource and debuffs.
+- **Hide Blizzard pet frame**
+- **At the player frame** – Applies until you drag it away with /zyui unlock – then it keeps its own spot. *(Choices: Below, Above, Left of it)*
+- **Gap to the player frame** *(Range 0–40)*
+- *Buttons:* `Attach to the player frame again`
+- **Scale** *(Range 0.5–2)*
+- **Width** *(Range 80–360)*
+- **Height** *(Range 18–80)*
+- **Power bar height** – 0 = no power bar. *(Range 0–12)*
+- **Font size** *(Range 8–18)*
+- **Health text** *(Choices: Value + %, Value / max, Value / max + %, Value, Percent, Missing, Off)*
+- **Health bar colour** *(Choices: Class/reaction, By health, Dark)*
+- **Show incoming heals**
+- **Show shields**
+- **Happiness (hunter)** – Small square top right: green = happy, yellow = content, red = unhappy. Missing if the game doesn't reveal the value.
+- **Debuffs on the pet**
+- **Icon size** *(Range 10–30)*
+- **Max debuffs** *(Range 1–8)*
+- **Cast bar** – Your pet's casts (e.g. imp) below the frame.
+- **Cast bar height** *(Range 8–28)*
+- **Show spell icon**
+- **Show remaining time**
 
 ### Nameplates
 
@@ -416,6 +444,7 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 
 - **Border in quality colour**
 - **Mark items from equipment sets** – Small set icon bottom left on the item in your bags – so nothing gets sold or deleted by accident.
+- **Mark quest items** – Icon top right: check = an active quest needs it, ! = starts a quest, × = no active quest found (can probably go). Plus a line in the tooltip.
 - **Item level on equipment** – In bags and the character window, plus the average at the top right.
 > Only the look changes: using, selling, searching, key bindings and cooldowns stay on Blizzard's own buttons.
 
@@ -617,6 +646,7 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 - **Repair automatically at vendors**
 - **… from the guild bank first**
 - **Fast loot** – Only when auto loot applies anyway (Blizzard setting or key).
+- **Mouseover cast only in groups** – Turns Blizzard's "Mouseover Cast" on in groups and off when solo. Solo, buffs otherwise land on you whenever the mouse rests on your character or player frame. Switches after combat; turning this off restores your previous setting.
 - **AFK screen** – Camera turns slowly, name and clock at the bottom. A click, movement or combat ends it.
 
 ### Modules
@@ -629,7 +659,7 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 - **Buffs and debuffs**
 - **Party frames**
 - **Raid frames**
-- **Focus and boss frames**
+- **Focus, boss and pet frames**
 - **Nameplates**
 - **Combat bar**
 - **Dialogue mode**

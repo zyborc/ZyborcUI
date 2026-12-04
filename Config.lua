@@ -592,7 +592,7 @@ local function buildPages()
             },
         },
         {
-            key = "boss", label = L["Fokus & Boss"], desc = L["Fokusrahmen und Boss 1–5 mit Zauberleiste und deinen Debuffs."],
+            key = "boss", label = L["Fokus, Boss & Begleiter"], desc = L["Fokusrahmen, Boss 1–5 und dein Begleiter – kompakte Rahmen mit Zauberleiste und Debuffs."],
             items = concat({
                 header(L["Anzeige"]),
                 previewButtons("Boss"),
@@ -605,6 +605,34 @@ local function buildPages()
                 check("boss.hideBlizzard", L["Blizzard-Boss-Rahmen ausblenden"]),
             }, compactFrameItems("boss.", true), {
                 note(L["Boss-Rahmen: Linksklick wählt an, Rechtsklick öffnet das Menü – Heil-Belegungen gelten dort nicht."]),
+                header(L["Begleiter"]),
+                check("pet.enabled", L["Begleiter-Rahmen"], L["Rahmen für dein Haustier oder deinen Diener: Leben, Ressource und Debuffs."]),
+                check("pet.hideBlizzard", L["Blizzard-Begleiterrahmen ausblenden"]),
+                choice("pet.attach", L["Am Eigenrahmen"], { { "below", L["Darunter"] }, { "above", L["Darüber"] }, { "left", L["Links daneben"] } },
+                    L["Gilt, solange du ihn nicht mit /zyui unlock wegziehst – dann bleibt er an seinem eigenen Platz."]),
+                slider("pet.attachGap", L["Abstand zum Eigenrahmen"], 0, 40, 1, "%d"),
+                { type = "buttons", buttons = {
+                    { label = L["Wieder an den Eigenrahmen hängen"], width = 240, fn = function()
+                        if ns.Boss and ns.Boss.ReattachPet then ns.Boss:ReattachPet() end
+                    end },
+                } },
+                slider("pet.scale", L["Größe"], 0.5, 2, 0.05, "%.2f"),
+                slider("pet.width", L["Breite"], 80, 360, 2, "%d"),
+                slider("pet.height", L["Höhe"], 18, 80, 1, "%d"),
+                slider("pet.powerHeight", L["Höhe des Ressourcenbalkens"], 0, 12, 1, "%d", L["0 = Ressourcenbalken aus."]),
+                slider("pet.fontSize", L["Schriftgröße"], 8, 18, 1, "%d"),
+                choice("pet.healthText", L["Lebens-Text"], HEALTH_TEXT),
+                choice("pet.healthColor", L["Farbe des Lebensbalkens"], HEALTH_COLOR),
+                check("pet.healPred", L["Eingehende Heilung anzeigen"]),
+                check("pet.absorbs", L["Schilde anzeigen"]),
+                check("pet.happiness", L["Zufriedenheit (Jäger)"], L["Kästchen oben rechts: grün = glücklich, gelb = zufrieden, rot = unglücklich. Fehlt, wenn das Spiel den Wert nicht verrät."]),
+                check("pet.debuffs", L["Debuffs am Begleiter"]),
+                slider("pet.debuffSize", L["Symbolgröße"], 10, 30, 1, "%d"),
+                slider("pet.debuffMax", L["Höchstens Debuffs"], 1, 8, 1, "%d"),
+                check("pet.castbar", L["Zauberleiste"], L["Zauber deines Begleiters (z. B. Wichtel) unter dem Rahmen."]),
+                slider("pet.castHeight", L["Höhe der Zauberleiste"], 8, 28, 1, "%d"),
+                check("pet.castIcon", L["Zaubersymbol anzeigen"]),
+                check("pet.castTime", L["Restzeit anzeigen"]),
             }),
         },
         {
@@ -934,7 +962,7 @@ local function buildPages()
                 moduleCheck("auras", L["Buffs und Debuffs"]),
                 moduleCheck("group", L["Gruppenrahmen"]),
                 moduleCheck("raid", L["Schlachtzugsrahmen"]),
-                moduleCheck("boss", L["Fokus- und Boss-Rahmen"]),
+                moduleCheck("boss", L["Fokus-, Boss- und Begleiter-Rahmen"]),
                 moduleCheck("nameplates", L["Namensplaketten"]),
                 moduleCheck("combat", L["Kampfleiste"]),
                 moduleCheck("dialogue", L["Dialog-Modus"]),
@@ -2057,7 +2085,7 @@ local PV = {
     panel = { 0.105, 0.135, 0.190 }, barBg = { 0.040, 0.052, 0.078 }, portrait = { 0.20, 0.25, 0.34 },
     screen = { 0.047, 0.063, 0.094, 1 },
 }
-local KIND = { player = "accent", target = "accent", focus = "focus", boss = "boss", party = "group", raid = "group", combat = "combat" }
+local KIND = { player = "accent", target = "accent", pet = "accent", focus = "focus", boss = "boss", party = "group", raid = "group", combat = "combat" }
 local LEGEND = {
     { "accent", L["Du & Ziel"] }, { "group", L["Gruppe & Raid"] }, { "focus", L["Fokus"] },
     { "boss", L["Boss"] }, { "combat", L["Kampfleiste"] },
@@ -2226,6 +2254,10 @@ local function Preview(parent, detail)
                 else self:Cells(x, y, w, h, 5, 5, 2, 1, col, PV.hp, 0.6) end
             elseif r.key == "boss" then
                 self:Cells(x, y, w, h, 1, 3, 0, math.max(1, h * 0.12), col, PV.hostile, 0.85)
+            elseif r.key == "pet" then
+                self:Box(x, y, w, h, PV.panel, col, 0.9)
+                local p = math.max(1, math.floor(h * 0.15))
+                self:Bar(x + p, y + p, w - 2 * p, h - 2 * p, PV.hp, 0.85)
             elseif r.key == "focus" then
                 self:Box(x, y, w, h, PV.panel, col, 0.9)
                 local p = math.max(1, math.floor(h * 0.15))
@@ -3290,7 +3322,7 @@ local SETUP_STEPS = {
                 check("hideBlizzard", L["Blizzard-Eigen-/Zielrahmen ausblenden"], L["Empfohlen. Wirkt sofort (im Kampf erst danach)."]),
                 moduleCheck("group", L["Gruppenrahmen"], L["Du und bis zu vier Mitspieler, mit Klick-Zauber."]),
                 moduleCheck("raid", L["Schlachtzugsrahmen"]),
-                moduleCheck("boss", L["Fokus- und Boss-Rahmen"]),
+                moduleCheck("boss", L["Fokus-, Boss- und Begleiter-Rahmen"]),
                 { type = "buttons", buttons = {
                     { label = L["Klick-Zauber für deine Klasse vorschlagen"], fn = function()
                         if ns.ClickCast then ns:Print(L["%d Klick-Zauber angelegt."], ns.ClickCast:Suggest()) end

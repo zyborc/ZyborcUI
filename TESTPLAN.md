@@ -1,6 +1,6 @@
 # ZyborcUI – Testplan
 
-Stand 04.12.2026. Der ausführliche Plan für 0.12–0.21.1 (Blöcke A–P, 0.20, Questbuch) steht in der Git-Geschichte
+Stand 04.12.2026 (0.22.0). Der ausführliche Plan für 0.12–0.21.1 (Blöcke A–P, 0.20, Questbuch) steht in der Git-Geschichte
 dieser Datei. Hier steht nur noch, was offen ist, plus ein kurzer Check vor jedem Release.
 Rückmeldung je Punkt: **ok** / **Fehler (Text oder Screenshot)**; danach werte ich `ZyborcUIDB` aus.
 
@@ -20,6 +20,21 @@ Rückmeldung je Punkt: **ok** / **Fehler (Text oder Screenshot)**; danach werte 
       Mausrad blättert, „Neue Nachrichten“ erscheint beim Hochblättern.
 - [ ] Eingabeverlauf: `/tar Name` eingeben, danach Pfeil hoch → `/tar` wird übersprungen (einmalig Hinweis im Chat),
       andere Zeilen kommen normal.
+
+## Neu in 0.22.0 – Begleiter-Rahmen (/reload reicht, keine neue Datei)
+- [ ] Mit Begleiter (Jäger/Hexer, sonst Vorschau): schmaler Rahmen direkt unter dem Eigenrahmen mit Name, Leben,
+      Ressource (Fokus/Mana); Blizzards Begleiterrahmen ist weg. Begleiter wegschicken → Rahmen verschwindet, rufen → kommt.
+- [ ] Linksklick wählt den Begleiter an, Rechtsklick öffnet sein Menü; Tooltip beim Überfahren.
+- [ ] Im Kampf: Leben/Ressource laufen mit, Debuffs am Begleiter unten rechts im Balken.
+- [ ] Jäger: farbiges Kästchen oben rechts (grün/gelb/rot = Zufriedenheit). Fehlt es → bitte melden (Wert dann geheim
+      oder Forever hat keine Zufriedenheit mehr).
+- [ ] `/zyui unlock`: Vorschau „Begleiter“ unter dem Eigenrahmen, Koordinaten zeigen „am Eigenrahmen“. Eigenrahmen
+      verschieben → Begleiter wandert mit. Begleiter wegziehen (oder Pfeiltaste) → bleibt frei an seinem Platz.
+- [ ] Fokus, Boss & Begleiter → „Wieder an den Eigenrahmen hängen“ → springt zurück; „Am Eigenrahmen“ Darüber /
+      Links daneben und „Abstand“ wirken sofort. Layout übernehmen → Begleiter hängt wieder am Eigenrahmen.
+- [ ] „Blizzard-Begleiterrahmen ausblenden“ aus (bzw. „Begleiter-Rahmen“ aus) → Blizzards Begleiterrahmen ist sofort
+      wieder da, auch wenn Blizzards Eigenrahmen ausgeblendet ist.
+- [ ] Hexer: „Zauberleiste“ an → Zauber des Wichtels unter dem Rahmen.
 
 ## Kurzcheck vor jedem Release (~10 Minuten)
 - [ ] Login ohne Lua-Fehler, „Was ist neu“ zeigt die neue Version.

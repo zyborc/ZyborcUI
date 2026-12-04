@@ -15,6 +15,9 @@ local CF = ns:RegisterModule("Comfort", {})
 ---------------------------------------------------------------------------
 
 ns.CHANGELOG = {
+    { "0.22.0", {
+        L["Begleiter-Rahmen: Haustier oder Diener mit Leben, Ressource, Debuffs und (Jäger) Zufriedenheit. Hängt unter dem Eigenrahmen und wandert mit; mit /zyui unlock wegziehen gibt ihm einen eigenen Platz. Blizzards Begleiterrahmen wird ausgeblendet."],
+    } },
     { "0.21.5", {
         L["Ziel- und Eigenrahmen zeigen die Zielmarkierung (Totenkopf, Stern …) mittig auf der Oberkante – abschaltbar unter Rahmen."],
         L["Chatfenster: Umgebrochene Meldungen überlappen nicht mehr die nächste Zeile, die Uhrzeit steht in einer eigenen Spalte und der Text bleibt beim Umbruch bündig."],

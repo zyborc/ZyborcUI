@@ -65,6 +65,7 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 #### Inhalt
 
 - **Porträt** – 3D-Kopf: animiertes Modell. Bild: klassisches 2D-Porträt. Klasse: Klassensymbol bei Spielern. *(Auswahl: 3D-Kopf, Bild, Klasse, Aus)*
+- **Zielmarkierung (Totenkopf usw.)** – Mittig auf der Oberkante des Rahmens.
 - **Combo-Punkte** – Nur für Klassen mit Combo-Punkten (Schurke, Druide in Katzengestalt).
 
 ### Zielrahmen
@@ -96,6 +97,7 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 #### Inhalt
 
 - **Porträt** – 3D-Kopf: animiertes Modell. Bild: klassisches 2D-Porträt. Klasse: Klassensymbol bei Spielern. *(Auswahl: 3D-Kopf, Bild, Klasse, Aus)*
+- **Zielmarkierung (Totenkopf usw.)** – Mittig auf der Oberkante des Rahmens.
 
 #### Zauberleiste
 
@@ -108,6 +110,7 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 
 - **Ziel des Ziels (ToT) über dem Zielrahmen** – Ein- und Ausblenden wirkt erst nach dem Kampf.
 - **Breite** *(Bereich 80–240)*
+- **Leben anzeigen** – Schmaler Lebensbalken und Prozent – Farbe wie im Zielrahmen. Höhe ändert sich erst nach dem Kampf.
 
 ### Auren
 
@@ -217,9 +220,9 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 - **Höchstens Debuffs** *(Bereich 1–5)*
 > Klick-Zauber gelten auch hier (Seite „Klick-Zauber“).
 
-### Fokus & Boss
+### Fokus, Boss & Begleiter
 
-*Fokusrahmen und Boss 1–5 mit Zauberleiste und deinen Debuffs.*
+*Fokusrahmen, Boss 1–5 und dein Begleiter – kompakte Rahmen mit Zauberleiste und Debuffs.*
 
 #### Anzeige
 
@@ -267,6 +270,31 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 - **Symbolgröße** *(Bereich 10–30)*
 - **Höchstens Debuffs** *(Bereich 1–8)*
 > Boss-Rahmen: Linksklick wählt an, Rechtsklick öffnet das Menü – Heil-Belegungen gelten dort nicht.
+
+#### Begleiter
+
+- **Begleiter-Rahmen** – Rahmen für dein Haustier oder deinen Diener: Leben, Ressource und Debuffs.
+- **Blizzard-Begleiterrahmen ausblenden**
+- **Am Eigenrahmen** – Gilt, solange du ihn nicht mit /zyui unlock wegziehst – dann bleibt er an seinem eigenen Platz. *(Auswahl: Darunter, Darüber, Links daneben)*
+- **Abstand zum Eigenrahmen** *(Bereich 0–40)*
+- *Knöpfe:* `Wieder an den Eigenrahmen hängen`
+- **Größe** *(Bereich 0.5–2)*
+- **Breite** *(Bereich 80–360)*
+- **Höhe** *(Bereich 18–80)*
+- **Höhe des Ressourcenbalkens** – 0 = Ressourcenbalken aus. *(Bereich 0–12)*
+- **Schriftgröße** *(Bereich 8–18)*
+- **Lebens-Text** *(Auswahl: Wert + %, Wert / Max, Wert / Max + %, Wert, Prozent, Fehlt, Aus)*
+- **Farbe des Lebensbalkens** *(Auswahl: Klasse/Gesinnung, Nach Leben, Dunkel)*
+- **Eingehende Heilung anzeigen**
+- **Schilde anzeigen**
+- **Zufriedenheit (Jäger)** – Kästchen oben rechts: grün = glücklich, gelb = zufrieden, rot = unglücklich. Fehlt, wenn das Spiel den Wert nicht verrät.
+- **Debuffs am Begleiter**
+- **Symbolgröße** *(Bereich 10–30)*
+- **Höchstens Debuffs** *(Bereich 1–8)*
+- **Zauberleiste** – Zauber deines Begleiters (z. B. Wichtel) unter dem Rahmen.
+- **Höhe der Zauberleiste** *(Bereich 8–28)*
+- **Zaubersymbol anzeigen**
+- **Restzeit anzeigen**
 
 ### Namensplaketten
 
@@ -416,6 +444,7 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 
 - **Rand in Qualitätsfarbe**
 - **Gegenstände aus Ausrüstungs-Sets markieren** – Kleines Set-Symbol unten links am Gegenstand in der Tasche – damit nichts aus Versehen verkauft oder gelöscht wird.
+- **Quest-Gegenstände markieren** – Symbol oben rechts: Haken = eine aktive Quest braucht ihn, ! = startet eine Quest, × = keine aktive Quest gefunden (kann vermutlich weg). Dazu eine Zeile im Tooltip.
 - **Gegenstandsstufe auf Ausrüstung** – In Taschen und im Charakterfenster, dazu der Durchschnitt oben rechts.
 > Nur die Optik ändert sich: Benutzen, Verkaufen, Suchen, Tastenbelegung und Abklingzeiten bleiben Blizzards eigene Knöpfe.
 
@@ -617,6 +646,7 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 - **Beim Händler automatisch reparieren**
 - **… zuerst aus der Gildenbank**
 - **Schnelles Plündern** – Nur wenn automatisches Plündern ohnehin greift (Blizzard-Einstellung bzw. Taste).
+- **Mouseover-Zauber nur in Gruppen** – Schaltet Blizzards „Mouseover-Zauber“ in Gruppen an und allein aus. Allein landen Buffs sonst auf dir, sobald die Maus auf deinem Charakter oder Eigenrahmen ruht. Wechsel nach dem Kampf; beim Ausschalten gilt wieder deine vorherige Einstellung.
 - **AFK-Bildschirm** – Kamera dreht langsam, Name und Uhr unten. Klick, Bewegung oder Kampf beendet ihn.
 
 ### Module
@@ -629,7 +659,7 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 - **Buffs und Debuffs**
 - **Gruppenrahmen**
 - **Schlachtzugsrahmen**
-- **Fokus- und Boss-Rahmen**
+- **Fokus-, Boss- und Begleiter-Rahmen**
 - **Namensplaketten**
 - **Kampfleiste**
 - **Dialog-Modus**
