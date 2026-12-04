@@ -26,7 +26,7 @@ rounded windows, monospaced numbers. Set up in one window, every change applies 
 |---|---|
 | ![Settings](docs/images/settings.jpg) | **Settings window** (`/zyui`) – search with Ctrl+F, an explanation under every option, accent colours, reset per page, setup wizard on first start. |
 | ![Layouts](docs/images/layouts.jpg) | **Layouts and profiles** – ready-made arrangements with a live preview, your own layouts, profiles per character and per specialization, import/export as text. |
-| ![Bags](docs/images/bags.jpg) | **Bags** – the combined bag sorted into sections (quest items, sets, gear, potions, food, ores …), your own sections, reagent bag included, free slots as one field. |
+| ![Bags](docs/images/bags.jpg) | **Bags** – the combined bag sorted into sections (quest items, sets, gear, potions, food, ores …), your own sections, reagent bag included, free slots as one field; the bank uses the same sections. |
 | ![Raid](docs/images/raid.jpg) | **Raid frames** – up to 40 players by group or by role, range fading, dispellable debuffs, click casting. |
 | ![Party](docs/images/party.jpg) | **Party frames** – role icons, power bars, "missing health" text for healers, dark mode with class-coloured names. |
 | ![Loot](docs/images/loot.jpg) | **Loot, tooltips, nameplates** – flat loot window, tooltips with item level and the unit's target, nameplates with execute range, cast bar and quest progress. |

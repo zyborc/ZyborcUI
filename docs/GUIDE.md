@@ -183,6 +183,7 @@ plus menus, buffs, dialogs, quest tracker and Blizzard's damage meter. Each grou
 - **Your own sections:** drag items in or match by name parts.
 - The **Edit** button in the bag lets you drag and resize sections right in the bag.
 - The **reagent bag** can be shown inside the combined bag.
+- The **bank** uses the same sections (per bank page of 88 slots); switch it off with *Group the bank too*.
 - Item borders in quality colour, item level, and a small icon on items that belong to an **equipment set**.
 
 ## 11. Dialogue mode

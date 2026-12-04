@@ -188,6 +188,7 @@ Kalender, dazu Menüs, Buffs, Dialoge, Questtracker und Blizzards Schadensmesser
 - **Eigene Abschnitte:** Gegenstände hineinziehen oder über Namensteile.
 - Der Knopf **Bearbeiten** in der Tasche: Abschnitte direkt in der Tasche ziehen und in der Größe ändern.
 - Die **Reagenztasche** kann in der gemeinsamen Tasche erscheinen.
+- Die **Bank** nutzt dieselben Abschnitte (je Bankseite mit 88 Plätzen); abschaltbar mit *Bank ebenfalls gruppieren*.
 - Rand in Qualitätsfarbe, Gegenstandsstufe, kleines Symbol an Gegenständen aus einem **Ausrüstungsset**.
 
 ## 11. Dialog-Modus

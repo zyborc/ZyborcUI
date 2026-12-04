@@ -206,13 +206,49 @@ function INV:ScanBags()
     if r then s.bags = r; s.t = time() end
 end
 
+-- Forever: Bank = gekaufte Bankfächer (C_Bank.FetchPurchasedBankTabData, Container-IDs ab CharacterBankTab_1);
+-- ältere Clients: Enum.BagIndex.Bank + BankBag_1..7. Kontoweite Bank (falls sichtbar) als eigener Eintrag.
+local function bankTabIDs(bankType)
+    local list = {}
+    if C_Bank and C_Bank.FetchPurchasedBankTabData and Enum.BankType and bankType then
+        local ok, tabs = pcall(C_Bank.FetchPurchasedBankTabData, bankType)
+        if ok and type(tabs) == "table" then
+            for _, td in ipairs(tabs) do
+                if type(td) == "table" and type(td.ID) == "number" then list[#list + 1] = td.ID end
+            end
+        end
+    end
+    return list
+end
+
+local function anySlots(list)
+    for _, bag in ipairs(list) do
+        local ok, n = pcall(C_Container.GetContainerNumSlots, bag)
+        if ok and plainCount(n) and n > 0 then return true end
+    end
+    return false
+end
+
 function INV:ScanBank()
     if not wantInv() or not self.bankOpen then return end
     local s = store()
-    local okN, n = pcall(C_Container.GetContainerNumSlots, BANK[1])
-    if not (okN and plainCount(n) and n > 0) then return end   -- Bank (noch) nicht lesbar
-    local r = s and scanBags(BANK)
+    if not s then return end
+    local list = bankTabIDs(Enum.BankType and Enum.BankType.Character)
+    if #list == 0 then list = BANK end
+    if not anySlots(list) then return end   -- Bank (noch) nicht lesbar → alten Stand behalten
+    local r = scanBags(list)
     if r then s.bank = r end
+    -- Kontoweite Bank
+    local okV, canView = pcall(function() return C_Bank.CanViewBank(Enum.BankType.Account) end)
+    if okV and canView == true then
+        local acc = bankTabIDs(Enum.BankType.Account)
+        if #acc > 0 and anySlots(acc) then
+            local ra = scanBags(acc)
+            if ra then
+                ns.global.inventory["#account"] = { name = L["Kontobank"], bank = ra }
+            end
+        end
+    end
 end
 
 function INV:ScanEquip()

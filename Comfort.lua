@@ -20,6 +20,7 @@ ns.CHANGELOG = {
         L["Tooltips: Bestand deiner Charaktere – wie viele deine anderen Charaktere in Taschen, Bank, Post oder angelegt haben."],
         L["Andere Addons: Läuft z. B. Baganator, Plater oder DialogueUI, schaltet ZyborcUI seinen Bereich einmal aus und sagt es. Wieder an unter Info → Andere Addons."],
         L["Info: „Fehlerbericht kopieren“ mit Version, Client, Modulen und Fehlern. Kampfleiste: Bestzeiten-Liste je Boss."],
+        L["Bank: in dieselben Abschnitte wie die Tasche gruppiert (je Bankseite), abschaltbar unter Taschen sortieren."],
     } },
     { "0.21.5", {
         L["Ziel- und Eigenrahmen zeigen die Zielmarkierung (Totenkopf, Stern …) mittig auf der Oberkante – abschaltbar unter Rahmen."],

@@ -150,7 +150,7 @@ local DEFAULTS = {
         vendors = true, spellbook = true, worldmap = true, journals = true, friendColors = true, meter = true, xpSegments = true, outfitMark = true,
         questMark = true },
     -- Taschen gruppieren (Bags.lua); Reihenfolge bagsort.order bewusst nicht hier (Liste)
-    bagsort = { enabled = true, sort = "quality", headers = true, compactEmpty = true, reagent = true, columns = 10, scale = 1, grid = true, secSize = {}, off = { new = true } },
+    bagsort = { enabled = true, bank = true, sort = "quality", headers = true, compactEmpty = true, reagent = true, columns = 10, scale = 1, grid = true, secSize = {}, off = { new = true } },
     minimap = { shape = "square", header = true, footer = true, clock = true, coords = true, perf = true, wheelZoom = true,
         hideZoom = true, ring = true, collect = true, collectAngle = 180 },
     chat = { font = true, tabs = true, editBox = true, background = true, shortChannels = true, urls = true, copy = true,

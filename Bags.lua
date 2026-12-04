@@ -275,8 +275,7 @@ local function bagSlotOf(b)
     return bag, b:GetID()
 end
 
-local function itemData(b)
-    local bag, slot = bagSlotOf(b)
+local function itemDataAt(b, bag, slot)
     local d = { button = b, bag = bag or 0, slot = slot or 0 }
     local ok, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
     if not (ok and type(info) == "table" and info.itemID) then
@@ -303,6 +302,10 @@ local function itemData(b)
         d.isNew = okN and new and true or false
     end
     return d
+end
+
+local function itemData(b)
+    return itemDataAt(b, bagSlotOf(b))
 end
 
 local function itemLevel(d)
@@ -740,6 +743,7 @@ function B:Refresh()
     elseif self.hooked then
         self:Revert()
     end
+    self:RefreshBank()
     self:ApplyScale()
     if self.onChanged then pcall(self.onChanged) end
 end
@@ -927,6 +931,264 @@ function B:StopSectionDrag(cancel)
 end
 
 ---------------------------------------------------------------------------
+-- Bank. Forever (Gethe/wow-ui-source, Zweig forever, gelesen 04.12.: Blizzard_UIPanels_Game Camelot/BankFrame.lua +
+-- Mainline/BankFrameTemplates.lua): BankFrame.BankPanel zeigt alle gekauften Bankfächer zusammen in Seiten zu 88
+-- Plätzen (C_Bank.ShouldUsePlayerBagsInBank: 8 Spalten, erster Knopf TOPLEFT +47/-63, Abstand 13/10, Rahmenhöhe
+-- 460 + (Zeilen-6)*47), sonst je Fach 14 Spalten ab +26. Knöpfe kommen aus einem Pool (GenerateItemSlotsForSelectedTab),
+-- nach BAG_UPDATE nur Refresh (RefreshAllItemsForSelectedTab). ZyborcUI hängt sich hinter beide und ordnet NUR die
+-- aktiven Knöpfe der aktuellen Seite in Abschnitte – Blizzards Werte (Seitengröße …) bleiben unberührt, Blizzards
+-- Funktionen werden nie aus Addon-Code aufgerufen (sonst liefen Pool-Knöpfe „tainted“ → Benutzen blockiert).
+---------------------------------------------------------------------------
+
+local BK = { heads = {} }
+B.Bank = BK
+local BANK_TOP, BANK_BOTTOM, BANK_MIN_H = 63, 125, 460
+
+local function bankPanel() return _G.BankFrame and _G.BankFrame.BankPanel end
+
+local function usesBags()
+    if not (C_Bank and C_Bank.ShouldUsePlayerBagsInBank) then return true end
+    local ok, v = pcall(C_Bank.ShouldUsePlayerBagsInBank)
+    return not ok or v and true or false
+end
+
+function B:BankActive()
+    return bankPanel() ~= nil and ns:ModuleEnabled(B) and opt().enabled and opt().bank ~= false
+end
+
+local function bankButtons(p)
+    local list = {}
+    local ok = pcall(function()
+        for b in p:EnumerateValidItems() do list[#list + 1] = b end
+    end)
+    return ok and list or {}
+end
+
+local function bankSlotOf(b)
+    local okT, tab = pcall(b.GetBankTabID, b)
+    local okS, slot = pcall(b.GetContainerSlotID, b)
+    return okT and tab or 0, okS and slot or 0
+end
+
+local function bankHolder(p)
+    if not BK.holder then
+        BK.holder = CreateFrame("Frame", nil, p)
+        BK.holder:SetAllPoints(p)
+        BK.holder:SetFrameLevel(p:GetFrameLevel() + 8)
+    end
+    return BK.holder
+end
+
+local function bankHeader(i)
+    local fs = BK.heads[i]
+    if not fs then
+        local h = BK.holder
+        fs = W.Text(h, "bold", 11, nil, C.goldDim)
+        fs.count = W.Text(h, "mono", 10, nil, C.textDim)
+        fs.count:SetPoint("LEFT", fs, "RIGHT", 5, 0)
+        fs.line = h:CreateTexture(nil, "ARTWORK")
+        fs.line:SetColorTexture(C.border[1], C.border[2], C.border[3], 0.8)
+        fs.line:SetHeight(1)
+        fs.line:SetPoint("LEFT", fs.count, "RIGHT", 6, 0)
+        BK.heads[i] = fs
+    end
+    return fs
+end
+
+local function hideBankHeads(from)
+    for i = from, #BK.heads do
+        BK.heads[i]:Hide(); BK.heads[i].count:Hide(); BK.heads[i].line:Hide()
+    end
+    if BK.emptyText then BK.emptyText:Hide() end
+end
+
+-- Maße wie Blizzard: Spalten, erster Knopf, Abstände
+local function bankGrid()
+    if usesBags() then return 8, 47 end
+    return 14, 26
+end
+
+function B:LayoutBank()
+    local p = bankPanel()
+    if not (p and p:IsShown()) or BK.laying then return end
+    if not self:BankActive() then return end
+    if InCombatLockdown() and (p:IsProtected() or (_G.BankFrame and _G.BankFrame:IsProtected())) then
+        BK.pending = true
+        return
+    end
+    BK.laying = true
+    local ok, err = pcall(self.DoLayoutBank, self, p)
+    BK.laying = false
+    if not ok then
+        ns.global.status = ns.global.status or {}
+        ns.global.status.banksort = tostring(err)
+        ns:LogError("bags.bank", err)
+    end
+end
+
+function B:DoLayoutBank(p)
+    local buttons = bankButtons(p)
+    if #buttons == 0 then
+        if BK.holder then hideBankHeads(1) end
+        return
+    end
+    self.curOrder = self:Order()
+    bankHolder(p):Show()
+
+    local groups, empties = {}, {}
+    for _, b in ipairs(buttons) do
+        local d = itemDataAt(b, bankSlotOf(b))
+        if d.empty then
+            empties[#empties + 1] = d
+        else
+            local key = categoryOf(d)
+            groups[key] = groups[key] or {}
+            table.insert(groups[key], d)
+        end
+    end
+    table.sort(empties, function(a, b) if a.bag ~= b.bag then return a.bag < b.bag end return a.slot < b.slot end)
+    if #empties > 0 then groups.empty = empties end
+    for key, list in pairs(groups) do
+        if key ~= "empty" then table.sort(list, compare) end
+    end
+
+    local cols, x0 = bankGrid()
+    local w, h = buttons[1]:GetSize()
+    w, h = ns.CK.plainNumber(w), ns.CK.plainNumber(h)
+    if w <= 0 or h <= 0 then w, h = 37, 37 end
+    local sp, spY = 13, 10
+    local contentW = cols * w + (cols - 1) * sp
+    local showHeads = opt().headers
+    local compact = opt().compactEmpty
+    local grid = opt().grid
+
+    local place, heads, shown = {}, {}, {}
+    local x, y, bandH, any = 0, 0, 0, false
+    for _, key in ipairs(self.curOrder) do
+        local list = groups[key]
+        if list and #list > 0 then
+            local shownList = list
+            if key == "empty" and compact then shownList = { list[1] } end
+            local n = #shownList
+            local sc = self:SectionCols(key, n, cols, grid)
+            local secW = sc * w + (sc - 1) * sp
+            local rows = math.ceil(n / sc)
+            local secH = (showHeads and HEAD or 0) + rows * h + (rows - 1) * spY
+            if x > 0 and x + secW > contentW + 0.5 then
+                y = y + bandH + GAP
+                x, bandH = 0, 0
+            end
+            any = true
+            local top = y
+            if showHeads then
+                heads[#heads + 1] = { key = key, x = x, y = top, n = #list, w = secW }
+                top = top + HEAD
+            end
+            for i, d in ipairs(shownList) do
+                local c = (i - 1) % sc
+                local r = math.floor((i - 1) / sc)
+                place[#place + 1] = { b = d.button, x = x + c * (w + sp), y = top + r * (h + spY) }
+                shown[d.button] = true
+            end
+            bandH = math.max(bandH, secH)
+            x = x + secW + sp
+        end
+    end
+    local contentH = any and (y + bandH) or 0
+
+    for _, b in ipairs(buttons) do b:SetShown(shown[b] and true or false) end
+    for _, pl in ipairs(place) do
+        pl.b:ClearAllPoints()
+        pl.b:SetPoint("TOPLEFT", p, "TOPLEFT", x0 + pl.x, -BANK_TOP - pl.y)
+    end
+
+    for i, hd in ipairs(heads) do
+        local fs = bankHeader(i)
+        fs:ClearAllPoints()
+        fs:SetPoint("TOPLEFT", p, "TOPLEFT", x0 + hd.x, -BANK_TOP - hd.y - 1)
+        fs.count:SetText(hd.n)
+        fs:SetWidth(0)
+        fs:SetText(self:CatLabel(hd.key))
+        local okC, cw = pcall(fs.count.GetStringWidth, fs.count)
+        cw = okC and ns.CK.plainNumber(cw) or 12
+        local okT, tw = pcall(fs.GetStringWidth, fs)
+        tw = okT and ns.CK.plainNumber(tw) or 60
+        local maxText = math.max(10, hd.w - cw - 8)
+        if tw > maxText then fs:SetWidth(maxText); tw = maxText end
+        local lineW = hd.w - tw - cw - 12
+        fs.line:SetWidth(math.max(1, lineW))
+        fs.line:SetShown(lineW > 4)
+        fs:Show(); fs.count:Show()
+    end
+    hideBankHeads(#heads + 1)
+
+    if compact and groups.empty and #groups.empty > 0 then
+        if not BK.emptyText then BK.emptyText = W.Text(BK.holder, "monoBold", 13, "OUTLINE", C.textDim) end
+        BK.emptyText:ClearAllPoints()
+        BK.emptyText:SetPoint("CENTER", groups.empty[1].button, "CENTER", 0, 0)
+        BK.emptyText:SetText(#groups.empty)
+        BK.emptyText:Show()
+    end
+
+    -- Höhe wie Blizzard (Kopf 63, Fuß 125 mit Taschenplätzen/Kosten), mindestens Blizzards 460
+    local height = math.max(BANK_MIN_H, BANK_TOP + contentH + BANK_BOTTOM)
+    local bf = _G.BankFrame
+    p:SetHeight(height)
+    if bf then bf:SetHeight(height) end
+end
+
+-- Blizzards Raster wiederherstellen (ohne Blizzard-Funktionen aufzurufen): aktive Knöpfe nach Fach/Platz
+function B:RevertBank()
+    if BK.holder then hideBankHeads(1); BK.holder:Hide() end
+    local p = bankPanel()
+    if not (p and p:IsShown()) then return end
+    local buttons = bankButtons(p)
+    if #buttons == 0 or (InCombatLockdown() and p:IsProtected()) then return end
+    local order = {}
+    if usesBags() and C_Bank and C_Bank.FetchPurchasedBankTabData and Enum.BankType then
+        local ok, tabs = pcall(C_Bank.FetchPurchasedBankTabData, Enum.BankType.Character)
+        if ok and type(tabs) == "table" then for i, td in ipairs(tabs) do order[td.ID] = i end end
+    end
+    table.sort(buttons, function(a, b)
+        local ta, sa = bankSlotOf(a)
+        local tb, sb = bankSlotOf(b)
+        local oa, ob = order[ta] or ta, order[tb] or tb
+        if oa ~= ob then return oa < ob end
+        return sa < sb
+    end)
+    local cols, x0 = bankGrid()
+    local w, h = buttons[1]:GetSize()
+    w, h = ns.CK.plainNumber(w), ns.CK.plainNumber(h)
+    if w <= 0 or h <= 0 then w, h = 37, 37 end
+    for i, b in ipairs(buttons) do
+        local c, r = (i - 1) % cols, math.floor((i - 1) / cols)
+        b:Show()
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", p, "TOPLEFT", x0 + c * (w + 13), -BANK_TOP - r * (h + 10))
+    end
+    local rows = math.ceil(#buttons / cols)
+    local height = BANK_MIN_H + math.max(0, rows - 6) * 47
+    p:SetHeight(height)
+    if _G.BankFrame then _G.BankFrame:SetHeight(height) end
+end
+
+function B:RefreshBank()
+    if self:BankActive() then self:LayoutBank() elseif BK.hooked then self:RevertBank() end
+end
+
+function B:HookBank()
+    local p = bankPanel()
+    if BK.hooked or not p then return end
+    BK.hooked = true
+    for _, m in ipairs({ "GenerateItemSlotsForSelectedTab", "RefreshAllItemsForSelectedTab" }) do
+        if type(p[m]) == "function" then
+            hooksecurefunc(p, m, function() B:LayoutBank() end)
+        end
+    end
+    p:HookScript("OnShow", function() C_Timer.After(0, function() B:LayoutBank() end) end)
+end
+
+---------------------------------------------------------------------------
 -- Modul
 ---------------------------------------------------------------------------
 
@@ -934,6 +1196,7 @@ function B:Init()
     local f = bagFrame()
     if not f then return end
     self:Order()
+    self:HookBank()
     if not self.hooked then
         self.hooked = true
         hooksecurefunc(f, "UpdateItemLayout", function(frame) B:Layout(frame) end)
@@ -956,13 +1219,23 @@ function B:Init()
         end
         local ev = CreateFrame("Frame")
         for _, e in ipairs({ "BAG_UPDATE_DELAYED", "EQUIPMENT_SETS_CHANGED", "PLAYER_REGEN_ENABLED", "QUEST_ACCEPTED",
-            "QUEST_REMOVED", "ITEM_LOCK_CHANGED", "BAG_UPDATE_COOLDOWN", "INVENTORY_SEARCH_UPDATE", "BAG_NEW_ITEMS_UPDATED" }) do
+            "QUEST_REMOVED", "ITEM_LOCK_CHANGED", "BAG_UPDATE_COOLDOWN", "INVENTORY_SEARCH_UPDATE", "BAG_NEW_ITEMS_UPDATED",
+            "BANKFRAME_OPENED" }) do
             pcall(ev.RegisterEvent, ev, e)
         end
         local light = { ITEM_LOCK_CHANGED = true, BAG_UPDATE_COOLDOWN = true, INVENTORY_SEARCH_UPDATE = true,
             BAG_NEW_ITEMS_UPDATED = true }
         ev:SetScript("OnEvent", function(_, e)
+            if e == "BANKFRAME_OPENED" then
+                B:HookBank()
+                C_Timer.After(0, function() B:LayoutBank() end)
+                return
+            end
             if light[e] then B:UpdateReagents() return end
+            if e == "PLAYER_REGEN_ENABLED" and BK.pending then
+                BK.pending = nil
+                B:LayoutBank()
+            end
             if e == "PLAYER_REGEN_ENABLED" and not B.pending then return end
             B.pending = nil
             local bf = bagFrame()
@@ -975,6 +1248,7 @@ end
 function B:Enable() self:Init() end
 function B:Disable()
     self:Revert()
+    self:RevertBank()
     self:ApplyScale()
 end
 function B:ApplySettings() if self.hooked then self:Refresh() else self:Init() end end

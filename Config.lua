@@ -1748,6 +1748,8 @@ local function buildBagSort(page)
         tip = L["Kleine Abschnitte stehen nebeneinander, solange sie in die Taschenbreite passen. Spalten/Zeilen je Abschnitt unten in der Liste."] }))
     page:Add(Check(page, { key = "bagsort.compactEmpty", label = L["Freie Plätze als ein Feld mit Zahl"], noApply = true, onChange = apply,
         tip = L["Statt vieler leerer Felder nur eins mit der Anzahl. Gegenstände lassen sich trotzdem darauf ablegen."] }))
+    page:Add(Check(page, { key = "bagsort.bank", label = L["Bank ebenfalls gruppieren"], noApply = true, onChange = apply,
+        tip = L["Ordnet die Bank in dieselben Abschnitte wie die Tasche. Blizzards Seiten (88 Plätze) bleiben – gruppiert wird je Seite."] }))
     page:Add(Check(page, { key = "bagsort.reagent", label = L["Reagenztasche einbeziehen"], noApply = true, onChange = apply,
         tip = L["Zeigt die Reagenztasche in der gemeinsamen Tasche statt als eigenes Fenster. Ihre Gegenstände werden mit einsortiert."] }))
     page:Add(Slider(page, { key = "bagsort.columns", label = L["Breite (Spalten)"], min = 6, max = 24, step = 1, fmt = "%d",

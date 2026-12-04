@@ -1133,6 +1133,10 @@ for key, text in pairs({
     ["Tooltips: Bestand deiner Charaktere – wie viele deine anderen Charaktere in Taschen, Bank, Post oder angelegt haben."] = "Tooltips: your characters' item counts – how many your other characters have in bags, bank, mail or equipped.",
     ["Andere Addons: Läuft z. B. Baganator, Plater oder DialogueUI, schaltet ZyborcUI seinen Bereich einmal aus und sagt es. Wieder an unter Info → Andere Addons."] = "Other addons: if e.g. Baganator, Plater or DialogueUI is running, ZyborcUI turns its own area off once and tells you. Turn it back on under Info → Other addons.",
     ["Info: „Fehlerbericht kopieren“ mit Version, Client, Modulen und Fehlern. Kampfleiste: Bestzeiten-Liste je Boss."] = "Info: \"Copy bug report\" with version, client, modules and errors. Combat bar: best-time list per boss.",
+    ["Bank ebenfalls gruppieren"] = "Group the bank too",
+    ["Ordnet die Bank in dieselben Abschnitte wie die Tasche. Blizzards Seiten (88 Plätze) bleiben – gruppiert wird je Seite."] = "Sorts the bank into the same sections as your bags. Blizzard's pages (88 slots) stay – grouping happens per page.",
+    ["Kontobank"] = "Account bank",
+    ["Bank: in dieselben Abschnitte wie die Tasche gruppiert (je Bankseite), abschaltbar unter Taschen sortieren."] = "Bank: grouped into the same sections as your bags (per bank page), can be turned off under Sort bags.",
 }) do
     rawset(L, key, text)
 end

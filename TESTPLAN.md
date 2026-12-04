@@ -9,16 +9,16 @@ Rückmeldung je Punkt: **ok** / **Fehler (Text oder Screenshot)**; danach werte 
 - [ ] Neue Dateien oder TOC geändert → Client neu starten, sonst `/reload`.
 - [ ] Nach dem Test: `/zyui status` bzw. Info → Fehlerprotokoll ansehen.
 
-## Neu in 0.21.5 (/reload reicht)
-- [ ] Zielmarkierung (Totenkopf, Stern …) auf Ziel und auf dich setzen → Symbol mittig auf der Oberkante von Ziel- und
+## Neu in 0.21.5 ✔ (04.12., laut Nutzer getestet)
+- [x] Zielmarkierung (Totenkopf, Stern …) auf Ziel und auf dich setzen → Symbol mittig auf der Oberkante von Ziel- und
       Eigenrahmen. Auch in einer Instanz (dort ist die Zahl geheim). Rahmen → „Zielmarkierung (Totenkopf usw.)“ aus → weg.
-- [ ] ToT-Chip: schmaler Lebensbalken unter dem Namen + Prozent rechts, Farbe wie der Zielrahmen; im Kampf läuft er mit.
+- [x] ToT-Chip: schmaler Lebensbalken unter dem Namen + Prozent rechts, Farbe wie der Zielrahmen; im Kampf läuft er mit.
       Zielrahmen → Ziel des Ziels → „Leben anzeigen“ aus → Chip nach dem Kampf wieder schmal.
-- [ ] Tasche: Quest-Gegenstand, den eine aktive Quest braucht → Haken oben rechts; Gegenstand, der eine Quest startet → „!“;
+- [x] Tasche: Quest-Gegenstand, den eine aktive Quest braucht → Haken oben rechts; Gegenstand, der eine Quest startet → „!“;
       alter Quest-Gegenstand ohne Quest → „×“. Tooltip nennt die Quest. „Quest-Gegenstände markieren“ aus → weg.
-- [ ] Chatfenster in einer Instanz im Kampf: lange, umgebrochene Meldungen überlappen nicht, Uhrzeit in eigener Spalte,
+- [x] Chatfenster in einer Instanz im Kampf: lange, umgebrochene Meldungen überlappen nicht, Uhrzeit in eigener Spalte,
       Mausrad blättert, „Neue Nachrichten“ erscheint beim Hochblättern.
-- [ ] Eingabeverlauf: `/tar Name` eingeben, danach Pfeil hoch → `/tar` wird übersprungen (einmalig Hinweis im Chat),
+- [x] Eingabeverlauf: `/tar Name` eingeben, danach Pfeil hoch → `/tar` wird übersprungen (einmalig Hinweis im Chat),
       andere Zeilen kommen normal.
 
 ## Neu in 0.22.0 – Begleiter-Rahmen (/reload reicht, keine neue Datei)
@@ -44,6 +44,15 @@ Rückmeldung je Punkt: **ok** / **Fehler (Text oder Screenshot)**; danach werte 
       kurz laden → beim Login Meldung im Chat, Taschen-Sortierung aus, Knopf „Taschen wieder an“ schaltet sie zurück.
 - [ ] Info → „Fehlerbericht kopieren“: Fenster mit Version, Client, Klasse, „Module aus“, „Andere Addons“, Fehlern.
 - [ ] Kampfleiste → „Bestzeiten“: Liste deiner Bosse mit Bestzeit/Siegen/Wipes; „Bestzeiten löschen“ (zweimal klicken).
+
+## Neu in 0.22.0 – Bank in Abschnitten (/reload reicht)
+- [ ] Bank öffnen: Gegenstände in denselben Abschnitten wie die Tasche (Überschriften, Sortierung, freie Plätze als ein
+      Feld mit Zahl); Fenster wächst bei vielen Abschnitten nach unten, Taschenplätze/Kosten unten bleiben frei.
+- [ ] Gegenstand aus der Bank nehmen (Rechtsklick), hineinlegen, innerhalb der Bank ziehen → ordnet sich neu, kein
+      „Aktion blockiert“. Mehr als 88 Plätze: Seitenreiter rechts wechseln → jede Seite für sich gruppiert.
+- [ ] Bank-Suche dunkelt Nicht-Treffer ab wie vorher.
+- [ ] Taschen sortieren → „Bank ebenfalls gruppieren“ aus → Blizzards Raster (8 Spalten) sofort zurück; wieder an → Abschnitte.
+- [ ] Bestand je Charakter: nach Bankbesuch zeigt der Tooltip „Bank n“ (Bank wird jetzt über die Bankfächer gezählt).
 
 ## LightStep 0.21.0 (/reload reicht)
 - [ ] `/lstep report`: Fenster mit Bericht, Text markiert, Strg+C kopiert, Esc schließt. Im Kampf auch fehlerfrei.

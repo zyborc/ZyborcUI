@@ -32,16 +32,14 @@ Grundregeln für jedes Modul (gemessen, siehe CLAUDE.md):
 | 0.20 | Neues Einstellungsfenster (ConfigKit), ein runder Stil für alle Fenster, Chat-Reiter-Editor |
 | 0.21.0–0.21.4 | Erste öffentliche Fassung (GitHub + CurseForge 1838048), Questbuch/Weltkarte, Charakter-Reiter, Mouseover nur in Gruppen, Chat-Links über ChatFrameUtil, Battle.net-Flüstern über BattleTag |
 | 0.21.5 (unveröffentlicht) | Zielmarkierung an Ziel-/Eigenrahmen, Leben im ToT-Chip, Quest-Markierung in der Tasche, Chatfenster ohne Textmaße (Instanz), Eingabeverlauf überspringt /tar, /cast … |
-| 0.22.0 (unveröffentlicht) | Begleiter-Rahmen (BossFrames.lua): hängt am Eigenrahmen bis zum Wegziehen, Zufriedenheit (Jäger), Debuffs, optionale Zauberleiste; Bestand je Charakter im Tooltip (Tooltip.lua, global.inventory); andere Addons erkennen (Core.lua ns.CONFLICTS, Info-Seite); Fehlerbericht kopieren; Bestzeiten-Liste |
+| 0.22.0 (unveröffentlicht) | Begleiter-Rahmen (BossFrames.lua): hängt am Eigenrahmen bis zum Wegziehen, Zufriedenheit (Jäger), Debuffs, optionale Zauberleiste; Bestand je Charakter im Tooltip (Tooltip.lua, global.inventory); andere Addons erkennen (Core.lua ns.CONFLICTS, Info-Seite); Fehlerbericht kopieren; Bestzeiten-Liste; Bank in Abschnitten (Bags.lua, je Bankseite) |
 
 ## Als Nächstes (Reihenfolge)
 
 1. **0.21.5 und 0.22.0 im Spiel prüfen** (TESTPLAN.md → „Neu in …“), dann Release – nur auf Ansage.
 2. **Gruppen-Tests nachholen**, sobald sich Gelegenheit ergibt: echter Schlachtzug, Dungeonboss mit Boss-Rahmen,
    Plaketten Hinrichten/Zauberleiste im Kampf (TESTPLAN.md → „Braucht Gruppe/Instanz“).
-3. **Bank im Abschnitts-Stil** der Tasche (Bags.lua wiederverwenden, BankFrame vorher per Bauplan-Dump vermessen),
-   danach optional Gildenbank nur einkleiden. Bewusst erst nach dem Test von 0.22: großer Umbau an Blizzards Bank.
-4. **Liste „andere Addons“ pflegen**, wenn Nutzer Konflikte melden (Core.lua ns.CONFLICTS).
+3. **Liste „andere Addons“ pflegen**, wenn Nutzer Konflikte melden (Core.lua ns.CONFLICTS).
 
 ## Später / Ideen
 
