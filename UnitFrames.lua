@@ -335,6 +335,16 @@ local function CreateUnitFrame(key, unit, isPlayer)
     f.tierIcon:SetPoint("RIGHT", f.right, "LEFT", -3, 0)
     f.tierIcon:Hide()
 
+    -- Zielmarkierung (Totenkopf, Stern …): mittig auf der Oberkante, eigene Ebene über Balken und Porträt
+    f.raidHolder = CreateFrame("Frame", nil, f)
+    f.raidHolder:SetSize(22, 22)
+    f.raidHolder:SetPoint("CENTER", f, "TOP", 0, 0)
+    f.raidHolder:SetFrameLevel(f:GetFrameLevel() + 20)
+    f.raidIcon = f.raidHolder:CreateTexture(nil, "OVERLAY")
+    f.raidIcon:SetAllPoints()
+    f.raidIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+    f.raidIcon:Hide()
+
     if isPlayer then
         f.combat = W.Chip(f, "monoBold", 8, C.combat, { C.combat[1], C.combat[2], C.combat[3], 0.6 })
         f.combat:SetPoint("LEFT", f.name, "RIGHT", 8, 0)
@@ -413,12 +423,18 @@ local function CreateUnitFrame(key, unit, isPlayer)
     return f
 end
 
--- Kleiner Knopf "ToT: ● Name" über dem Zielrahmen (Ziel des Ziels, anklickbar).
+-- Kleiner Knopf "ToT: ● Name  64%" über dem Zielrahmen (Ziel des Ziels, anklickbar),
+-- darunter optional ein schmaler Lebensbalken.
+local TOT_ROW, TOT_BAR = 18, 4
+local function totHeight(f)
+    return cfg(f).totHealth ~= false and (TOT_ROW + TOT_BAR + 3) or TOT_ROW
+end
+
 local function CreateToT(target)
     local f = CreateFrame("Button", "ZyborcUI_TargetTarget", UIParent, "SecureUnitButtonTemplate")
     f.unit = "targettarget"
     f.cfgKey = "target"
-    f:SetSize(cfg(f).totWidth or 120, 18)
+    f:SetSize(cfg(f).totWidth or 120, totHeight(f))
     f:SetScale(frameScale(f))
     f:SetFrameStrata("LOW")
     f:SetAttribute("unit", "targettarget")
@@ -426,17 +442,31 @@ local function CreateToT(target)
     f:SetAttribute("*type1", "target")
     f:SetPoint("BOTTOMRIGHT", target, "TOPRIGHT", 0, 4)
     f.panel = W.Panel(f, C.bgLight, C.border)
-    f.label = W.Text(f, "mono", S.fontSmall, nil, C.textDim)
+    -- Kopfzeile (feste Höhe oben), damit der Balken darunter Platz hat
+    f.row = CreateFrame("Frame", nil, f)
+    f.row:SetPoint("TOPLEFT")
+    f.row:SetPoint("TOPRIGHT")
+    f.row:SetHeight(TOT_ROW)
+    f.label = W.Text(f.row, "mono", S.fontSmall, nil, C.textDim)
     f.label:SetPoint("LEFT", 7, 0)
     f.label:SetText("ToT:")
-    f.dot = f:CreateTexture(nil, "ARTWORK")
+    f.dot = f.row:CreateTexture(nil, "ARTWORK")
     f.dot:SetSize(6, 6)
     f.dot:SetPoint("LEFT", f.label, "RIGHT", 5, 0)
     f.dot:SetTexture(T.flat)
-    f.name = W.Text(f, "bold", 10, nil, C.text)
+    f.pct = W.Text(f.row, "mono", S.fontSmall, nil, C.text)
+    f.pct:SetPoint("RIGHT", -6, 0)
+    f.pct:SetJustifyH("RIGHT")
+    f.name = W.Text(f.row, "bold", 10, nil, C.text)
     f.name:SetPoint("LEFT", f.dot, "RIGHT", 5, 0)
-    f.name:SetPoint("RIGHT", -6, 0)
+    f.name:SetPoint("RIGHT", f.pct, "LEFT", -4, 0)
     f.name:SetJustifyH("LEFT")
+    f.name:SetWordWrap(false)
+    -- Lebensbalken (Werte im Kampf geheim → nur über W.SetBar / Prozent-Fallback)
+    f.health = W.Bar(f, TOT_BAR, C.friendly)
+    f.health:SetPoint("TOPLEFT", f.row, "BOTTOMLEFT", 4, 0)
+    f.health:SetPoint("TOPRIGHT", f.row, "BOTTOMRIGHT", -4, 0)
+    if f.health.shine then f.health.shine:Hide() end
     frames.tot = f
     return f
 end
@@ -708,9 +738,47 @@ end
 local function UpdateToT()
     local f = frames.tot
     if not f or f.preview then return end
-    local name = safe(UnitName, "targettarget")
+    local unit = "targettarget"
+    local name = safe(UnitName, unit)
     W.SetAnyText(f.name, name)
-    f.dot:SetVertexColor(unitColor("targettarget"))
+    local r, g, b = unitColor(unit)
+    f.dot:SetVertexColor(r, g, b, 1)
+
+    local show = cfg(f).totHealth ~= false
+    f.health:SetShown(show)
+    f.pct:SetShown(show)
+    if not show then return end
+    -- Balken: Wert/Max (im Kampf geheim) oder Prozent 0–1
+    local hp, max = safe(UnitHealth, unit), safe(UnitHealthMax, unit)
+    if not W.SetBar(f.health, hp, max) then
+        local ok = pcall(function()
+            f.health:SetMinMaxValues(0, 1)
+            f.health:SetValue(UnitHealthPercent(unit))
+        end)
+        if not ok then f.health:SetValue(0) end
+    end
+    -- Farbe wie der Zielrahmen: Verlauf nach Leben, dunkel oder Klasse/Gesinnung
+    local mode = cfg(f).healthColor
+    local curve = mode == "gradient" and healthColorCurve()
+    local colored = curve and UnitHealthPercent and pcall(function()
+        local col = UnitHealthPercent(unit, true, curve)
+        f.health:GetStatusBarTexture():SetVertexColor(col:GetRGBA())
+    end)
+    if not colored then
+        if mode == "dark" then f.health:SetColor(rgba(DARK)) else f.health:SetColor(r, g, b, 1) end
+    end
+    -- Prozent rechts; Tot/Offline statt Zahl
+    local status = (readable(UnitIsDeadOrGhost, unit) and L["Tot"]) or (readable(UnitIsConnected, unit) == false and L["Offline"])
+    if status then
+        f.pct:SetText(status)
+    else
+        setText(f.pct, partString("percent", hp, max, UnitHealthPercent, { n = 2, unit, true }))
+    end
+end
+
+local function UpdateRaidIcon(f)
+    if not f.raidIcon or f.preview then return end
+    if cfg(f).raidIcon ~= false then W.SetRaidIcon(f.raidIcon, f.unit) else f.raidIcon:Hide() end
 end
 
 local function UpdateAll(f)
@@ -723,6 +791,7 @@ local function UpdateAll(f)
     UpdatePower(f)
     UpdateCombo(f)
     UpdateCombat(f)
+    UpdateRaidIcon(f)
     if f.castbar then f.castbar:Refresh() end
 end
 UF.UpdateAll = UpdateAll
@@ -762,11 +831,14 @@ local function HookEvents(f)
         ev:RegisterEvent("PLAYER_TARGET_CHANGED") -- Combo-Punkte hängen am Ziel
     end
     ev:RegisterEvent("PLAYER_ENTERING_WORLD")
+    ev:RegisterEvent("RAID_TARGET_UPDATE")
     ev:SetScript("OnEvent", function(_, event)
         if f.preview then return end
         local handler = UNIT_EVENTS[event]
         if handler then
             handler(f)
+        elseif event == "RAID_TARGET_UPDATE" then
+            UpdateRaidIcon(f)
         elseif event == "PLAYER_REGEN_DISABLED" then
             if f.combat then f.combat:Show() end
         elseif event == "PLAYER_REGEN_ENABLED" then
@@ -804,6 +876,13 @@ local function SetPreview(on)
         t.badge:SetLabel("62")
         t.right:SetText("ELITE")
         t.right:SetTextColor(rgba(C.gold))
+        if cfg(t).raidIcon ~= false then
+            t.raidIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+            t.raidIcon:SetTexCoord(0.75, 1, 0.25, 0.5) -- Totenkopf (Feld 8)
+            t.raidIcon:Show()
+        else
+            t.raidIcon:Hide()
+        end
         t.health:SetMinMaxValues(0, 1)
         t.health:SetValue(0.64)
         -- Vorschau: etwas eingehende Heilung und ein Schild
@@ -829,6 +908,13 @@ local function SetPreview(on)
         if not cfg(t).tot then tot:Hide() end
         tot.name:SetText(UnitName("player"))
         tot.dot:SetVertexColor(1, 1, 1, 1)
+        local totHp = cfg(t).totHealth ~= false
+        tot.health:SetShown(totHp)
+        tot.pct:SetShown(totHp)
+        tot.health:SetMinMaxValues(0, 1)
+        tot.health:SetValue(0.82)
+        tot.health:SetColor(rgba(C.friendly))
+        tot.pct:SetText("82%")
     elseif t.preview then
         t.preview, tot.preview = nil, nil
         t.castbar:SetPreview(false)
@@ -937,7 +1023,7 @@ function UF:ApplySettings()
         for _, f in pairs(frames) do
             f:SetScale(frameScale(f))
             if f == frames.tot then
-                f:SetWidth(cfg(f).totWidth or 120)
+                f:SetSize(cfg(f).totWidth or 120, totHeight(f))
             else
                 f:SetSize(cfg(f).width or S.unitWidth, UF.FrameHeight(f))
             end
@@ -951,11 +1037,23 @@ function UF:ApplySettings()
         if f then
             UF.Layout(f)
             if f.castbar then f.castbar:ApplySettings() end
-            if f.preview then UF.UpdatePortrait(f, "player") else UpdateAll(f) end
+            if f.preview then
+                UF.UpdatePortrait(f, "player")
+                f.raidIcon:SetShown(cfg(f).raidIcon ~= false)
+            else
+                UpdateAll(f)
+            end
         end
     end
     local tot = frames.tot
     if tot then
+        if tot.preview then
+            local totHp = cfg(tot).totHealth ~= false
+            tot.health:SetShown(totHp)
+            tot.pct:SetShown(totHp)
+        else
+            UpdateToT()
+        end
         ns:AfterCombat("tot", function()
             local wantTot = ns.db.frames.target.tot
             if frames.Target and frames.Target.preview then

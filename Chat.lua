@@ -527,6 +527,25 @@ end
 -- geändert, blättert ZyborcUI selbst durch die gespeicherten Eingaben (gemessen 23.11.: Blizzard blättert
 -- in Forever nicht, obwohl der Verlauf über AddHistoryLine gefüllt wird).
 local navPos = setmetatable({}, { __mode = "k" })
+
+-- Geschützte Befehle (/tar, /cast, /use …) NICHT selbst einsetzen: Text, den ein Addon per SetText ins Eingabefeld
+-- schreibt, gilt als "tainted" – Blizzards ParseText führt den Befehl dann im unsicheren Pfad aus → "ZyborcUI has been
+-- blocked from an action only available to the Blizzard UI" (gemessen 03.12. mit /tar). Solche Zeilen überspringen.
+local SECURE_FALLBACK = { ["/TAR"] = true, ["/TARGET"] = true, ["/CAST"] = true, ["/USE"] = true, ["/FOCUS"] = true,
+    ["/ASSIST"] = true, ["/TARGETEXACT"] = true, ["/CLEARTARGET"] = true, ["/CASTSEQUENCE"] = true, ["/CLICK"] = true,
+    ["/STARTATTACK"] = true, ["/STOPATTACK"] = true, ["/CANCELAURA"] = true, ["/EQUIP"] = true, ["/PETATTACK"] = true }
+local secureHinted
+local function isSecureLine(text)
+    local cmd = type(text) == "string" and text:match("^(/[^%s]+)")
+    if not cmd then return false end
+    cmd = cmd:upper()
+    if IsSecureCmd then
+        local ok, res = pcall(IsSecureCmd, cmd)
+        if ok then return res and true or false end
+    end
+    return SECURE_FALLBACK[cmd] or false
+end
+
 local function hookArrowNav(eb)
     local function onArrow(self, key)
         if key ~= "UP" and key ~= "DOWN" then return end
@@ -536,8 +555,21 @@ local function hookArrowNav(eb)
             if not self:HasFocus() or self:GetText() ~= pre then return end
             local list = inputStore()
             if #list == 0 then return end
-            local i = navPos[self] or (#list + 1)
-            if key == "UP" then i = math.max(1, i - 1) else i = math.min(#list + 1, i + 1) end
+            local start = navPos[self] or (#list + 1)
+            local step = key == "UP" and -1 or 1
+            local i, skipped = start, false
+            while true do
+                i = i + step
+                if i < 1 then i = start; break end              -- oben nichts Brauchbares mehr: stehen bleiben
+                if i > #list then i = #list + 1; break end      -- unten: leere Zeile
+                if not isSecureLine(list[i]) then break end
+                skipped = true
+            end
+            if skipped and not secureHinted then
+                secureHinted = true
+                ns:Print(L["Befehle wie /tar oder /cast überspringt der Verlauf – Blizzard sperrt sie, wenn ein Addon den Text einsetzt."])
+            end
+            if i == start then return end
             navPos[self] = i
             local text = list[i] or ""
             self:SetText(text)
@@ -1260,9 +1292,17 @@ function MS:Refresh()
         pcall(r.text.SetFont, r.text, T.font.text, fs, "")
         r.text:SetWidth(maxW - 16)
         r.text:SetText(MS.DisplayText(m.text))
-        local tw = math.min(maxW - 16, (r.text.GetUnboundedStringWidth and r.text:GetUnboundedStringWidth()) or r.text:GetStringWidth())
+        -- Textmaße können im Kampf (Instanz) GEHEIM sein → dann volle Breite und Höhe aus der Zeichenzahl schätzen
+        local okW, uw = pcall(r.text.GetUnboundedStringWidth or r.text.GetStringWidth, r.text)
+        uw = okW and K.plainNumber(uw) or 0
+        local tw = uw > 0 and math.min(maxW - 16, uw) or (maxW - 16)
         r.text:SetWidth(math.max(20, tw + 2))
-        local th = r.text:GetStringHeight()
+        local okH, th = pcall(r.text.GetStringHeight, r.text)
+        th = okH and K.plainNumber(th) or 0
+        if th <= 0 then
+            local chars = #(m.text or "")
+            th = math.max(1, math.ceil(chars * fs * 0.5 / math.max(20, tw))) * (fs + 2)
+        end
         r.box:SetSize(math.max(36, tw + 22), th + 16)
         r.text:ClearAllPoints()
         r.text:SetPoint("TOPLEFT", 11, -8)

@@ -173,6 +173,27 @@ local function onItem(tt, data)
             end
         end
     end
+    -- Quest-Gegenstand: braucht eine aktive Quest ihn noch? (Abgleich in Skins.lua, ns.QuestNeed)
+    if ns.QuestNeed and ns.db.skins and ns.db.skins.questMark ~= false then
+        local owner = tt.GetOwner and tt:GetOwner()
+        local state, rec
+        if owner and owner.GetBagID and owner.GetID then
+            local okB, bag = pcall(owner.GetBagID, owner)
+            if okB and type(bag) == "number" then state, rec = ns.QuestNeed:ForBag(bag, owner:GetID()) end
+        end
+        if not state and data and type(data.id) == "number" and not isSecret(data.id) then
+            state, rec = ns.QuestNeed:ForItem(data.id, link:match("%[(.-)%]"))
+        end
+        if state == "need" then
+            local line = rec and rec.title and string.format(L["Quest: %s"], rec.title) or L["Für eine aktive Quest"]
+            if rec and rec.have and rec.need then line = line .. string.format(" (%d/%d)", rec.have, rec.need) end
+            if rec and rec.done then line = line .. " – " .. L["Ziel erfüllt, noch abgeben"] end
+            tt:AddLine(line, rgba(C.friendly))
+        elseif state == "free" then
+            tt:AddLine(rec and rec.turnedIn and L["Quest schon abgeschlossen – kann weg"]
+                or L["Keine aktive Quest braucht das – kann vermutlich weg"], 0.95, 0.42, 0.42)
+        end
+    end
     if o.ids and data and type(data.id) == "number" and not isSecret(data.id) then
         tt:AddLine("ID " .. data.id, rgba(C.textDim))
     end

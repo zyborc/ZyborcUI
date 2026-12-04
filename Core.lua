@@ -127,11 +127,11 @@ local DEFAULTS = {
         -- healthPos: split (Wert links, % rechts), left, center, right; powerPos: outside, inside
         player = { scale = 1, width = 330, height = 88, healthHeight = 22, powerHeight = 7, fontSize = 11,
             portrait = "2d", healthText = "both", healthPos = "split", healthColor = "class",
-            powerText = "percent", powerPos = "outside", combo = true, healPred = true, absorbs = true },
+            powerText = "percent", powerPos = "outside", combo = true, healPred = true, absorbs = true, raidIcon = true },
         target = { scale = 1, width = 330, height = 88, healthHeight = 22, powerHeight = 7, fontSize = 11,
             portrait = "2d", healthText = "both", healthPos = "split", healthColor = "class",
             powerText = "percent", powerPos = "outside", castbar = true, castHeight = 18, castTime = true,
-            castIcon = true, tot = true, totWidth = 120, healPred = true, absorbs = true },
+            castIcon = true, tot = true, totWidth = 120, totHealth = true, healPred = true, absorbs = true, raidIcon = true },
     },
     auras = { player = true, playerBuffs = true, playerSize = 22, playerDebuffMax = 6, playerBuffMax = 10,
         target = true, targetBuffs = true, targetSize = 24, targetMineMax = 8, targetOtherMax = 6, targetBuffMax = 6,
@@ -141,7 +141,8 @@ local DEFAULTS = {
         macroNames = false, microTiles = true,
         -- 0.12: Kleinteile und Fenster-Baukasten
         menus = true, buffs = true, popups = true, tracker = true, tooltips = true, social = true, professions = true,
-        vendors = true, spellbook = true, worldmap = true, journals = true, friendColors = true, meter = true, xpSegments = true, outfitMark = true },
+        vendors = true, spellbook = true, worldmap = true, journals = true, friendColors = true, meter = true, xpSegments = true, outfitMark = true,
+        questMark = true },
     -- Taschen gruppieren (Bags.lua); Reihenfolge bagsort.order bewusst nicht hier (Liste)
     bagsort = { enabled = true, sort = "quality", headers = true, compactEmpty = true, reagent = true, columns = 10, scale = 1, grid = true, secSize = {}, off = { new = true } },
     minimap = { shape = "square", header = true, footer = true, clock = true, coords = true, perf = true, wheelZoom = true,

@@ -687,6 +687,231 @@ local function paintOutfit(e, bag, slot)
     e.setFrame:Show()
 end
 
+---------------------------------------------------------------------------
+-- Quest-Gegenstände: braucht eine Quest im Log den Gegenstand noch? (Nutzerwunsch 02.12.)
+-- Keine Quest-Datenbank → Abgleich über Texte: Gegenstandsname in Questzielen ("Wolf Pelt: 3/8"), in Questtext/
+-- -beschreibung und Quest-Benutzgegenstände (GetQuestLogSpecialItemInfo). Quest-Starter über questID/isActive.
+-- Zustände: "need" (aktive Quest braucht ihn), "start" (startet eine noch nicht angenommene Quest),
+-- "free" (Quest-Gegenstand, aber keine aktive Quest gefunden), nil (kein Quest-Gegenstand).
+-- Schalter skins.questMark (Symbol oben rechts + Tooltip-Zeile in Tooltip.lua).
+---------------------------------------------------------------------------
+
+local isSecret = ns.isSecret
+local QN = { dirty = true }
+ns.QuestNeed = QN
+
+local function str(v) return type(v) == "string" and not isSecret(v) and v ~= "" and v or nil end
+local function num(v) return type(v) == "number" and not isSecret(v) and v or nil end
+
+-- ruft fn(questLogIndex, questID, title) für jede Quest im Log
+local function eachQuest(fn)
+    if C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetInfo then
+        local okN, n = pcall(C_QuestLog.GetNumQuestLogEntries)
+        for i = 1, (okN and num(n) or 0) do
+            local ok, info = pcall(C_QuestLog.GetInfo, i)
+            if ok and type(info) == "table" and not info.isHeader and num(info.questID) then
+                fn(i, info.questID, str(info.title) or "?")
+            end
+        end
+    elseif GetNumQuestLogEntries and GetQuestLogTitle then
+        local okN, n = pcall(GetNumQuestLogEntries)
+        for i = 1, (okN and num(n) or 0) do
+            local ok, title, _, _, isHeader, _, _, _, questID = pcall(GetQuestLogTitle, i)
+            if ok and not isHeader then fn(i, num(questID), str(title) or "?") end
+        end
+    end
+end
+
+-- Questziele als { text, have, need, done }
+local function objectivesOf(index, questID)
+    local list = {}
+    if questID and C_QuestLog and C_QuestLog.GetQuestObjectives then
+        local ok, objs = pcall(C_QuestLog.GetQuestObjectives, questID)
+        if ok and type(objs) == "table" then
+            for _, o in ipairs(objs) do
+                local text = str(o.text)
+                if text then
+                    list[#list + 1] = { text = text, have = num(o.numFulfilled), need = num(o.numRequired), done = o.finished == true }
+                end
+            end
+            return list
+        end
+    end
+    if GetNumQuestLeaderBoards and GetQuestLogLeaderBoard then
+        local okN, n = pcall(GetNumQuestLeaderBoards, index)
+        for j = 1, (okN and num(n) or 0) do
+            local ok, text, _, done = pcall(GetQuestLogLeaderBoard, j, index)
+            if ok and str(text) then list[#list + 1] = { text = text, done = done == true } end
+        end
+    end
+    return list
+end
+
+-- "Wolf Pelt: 3/8" bzw. "3/8 Wolf Pelt" → "wolf pelt", 3, 8
+local function parseObjective(text)
+    local name, have, need = text:match("^(.-):%s*(%d+)%s*/%s*(%d+)")
+    if not name then have, need, name = text:match("^%s*(%d+)%s*/%s*(%d+)%s+(.+)$") end
+    if name then return name:gsub("%s+$", ""):lower(), tonumber(have), tonumber(need) end
+end
+
+function QN:Rebuild()
+    self.dirty = false
+    self.byName, self.texts, self.special, self.titles = {}, {}, {}, {}
+    local descs = {}
+    eachQuest(function(index, questID, title)
+        if questID then self.titles[questID] = title end
+        for _, o in ipairs(objectivesOf(index, questID)) do
+            local rec = { title = title, have = o.have, need = o.need, done = o.done }
+            local name, have, need = parseObjective(o.text)
+            if name then
+                rec.have, rec.need = rec.have or have, rec.need or need
+                if rec.have and rec.need and rec.have >= rec.need then rec.done = true end
+                self.byName[name] = self.byName[name] or rec
+            end
+            self.texts[#self.texts + 1] = { title = title, text = o.text:lower(), rec = rec }
+        end
+        -- Gegenstand zum Benutzen (Quest-Knopf im Tracker)
+        if GetQuestLogSpecialItemInfo then
+            local ok, link = pcall(GetQuestLogSpecialItemInfo, index)
+            local id = ok and str(link) and tonumber(link:match("item:(%d+)"))
+            if id then self.special[id] = { title = title } end
+        end
+        -- Questtext + Zielbeschreibung (dort stehen "Benutze X …"-Gegenstände); ohne Auswahl der Quest
+        if GetQuestLogQuestText then
+            local ok, desc, objText = pcall(GetQuestLogQuestText, index)
+            if ok then
+                local t = ((str(desc) or "") .. "\n" .. (str(objText) or "")):lower()
+                if #t > 1 then descs[#descs + 1] = { title = title, text = t, rec = { title = title } } end
+            end
+        end
+    end)
+    -- Liefert der Client trotz Index immer den Text der ausgewählten Quest (zweimal derselbe Text), ist die
+    -- Zuordnung falsch → Beschreibungen dann gar nicht nutzen.
+    local seen = {}
+    for _, d in ipairs(descs) do
+        if seen[d.text] then return end
+        seen[d.text] = true
+    end
+    for _, d in ipairs(descs) do self.texts[#self.texts + 1] = d end
+end
+
+-- Eintrag der Quest, die den Gegenstand braucht (oder nil)
+function QN:Find(itemID, name)
+    if self.dirty or not self.byName then self:Rebuild() end
+    if itemID and self.special[itemID] then return self.special[itemID] end
+    name = str(name)
+    if not name then return nil end
+    local lname = name:lower()
+    if self.byName[lname] then return self.byName[lname] end
+    if #lname < 4 then return nil end   -- sehr kurze Namen träfen fast jeden Text
+    for _, t in ipairs(self.texts) do
+        if t.text:find(lname, 1, true) then return t.rec end
+    end
+end
+
+function QN:State(itemID, name, isQuestItem, questID, isActive, classID)
+    local rec = self:Find(itemID, name)
+    if rec then return "need", rec end
+    questID = num(questID)
+    if questID then
+        local title = self.titles and self.titles[questID]
+        if not title and C_QuestLog and C_QuestLog.GetTitleForQuestID then
+            local ok, t = pcall(C_QuestLog.GetTitleForQuestID, questID)
+            title = ok and str(t) or nil
+        end
+        if isActive then return "need", { title = title } end
+        local done
+        if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
+            local ok, d = pcall(C_QuestLog.IsQuestFlaggedCompleted, questID)
+            done = ok and d == true
+        end
+        if done then return "free", { turnedIn = true, title = title } end
+        return "start", { title = title }
+    end
+    if isQuestItem or classID == 12 then return "free" end
+end
+
+function QN:ForBag(bag, slot)
+    if not (C_Container and C_Container.GetContainerItemInfo and bag and slot) then return nil end
+    local ok, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
+    if not (ok and type(info) == "table" and num(info.itemID)) then return nil end
+    local q = {}
+    if C_Container.GetContainerItemQuestInfo then
+        local okQ, res = pcall(C_Container.GetContainerItemQuestInfo, bag, slot)
+        if okQ and type(res) == "table" then q = res end
+    end
+    local okI, _, _, _, _, _, classID = pcall(C_Item.GetItemInfoInstant, info.itemID)
+    local name = str(info.itemName) or (str(info.hyperlink) and info.hyperlink:match("%[(.-)%]"))
+    return self:State(info.itemID, name, q.isQuestItem, q.questID, q.isActive, okI and classID or nil)
+end
+
+-- für Tooltips ohne Taschenplatz (Beute, Händler …)
+function QN:ForItem(itemID, name)
+    local okI, _, _, _, _, _, classID = pcall(C_Item.GetItemInfoInstant, itemID)
+    return self:State(itemID, name, false, nil, nil, okI and classID or nil)
+end
+
+-- Questlog ändert sich → neu abgleichen, offene Taschen gesammelt neu zeichnen
+do
+    local ev = CreateFrame("Frame")
+    for _, e in ipairs({ "QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN" }) do
+        pcall(ev.RegisterEvent, ev, e)
+    end
+    local queued
+    ev:SetScript("OnEvent", function()
+        QN.dirty = true
+        if queued then return end
+        queued = true
+        C_Timer.After(0.3, function()
+            queued = nil
+            if ns.db and ns.db.skins and ns.db.skins.questMark ~= false and ns:ModuleEnabled(Skins) then Skins:UpdateBags() end
+        end)
+    end)
+end
+
+local QUEST_LOOK = {
+    need  = { icon = "check", color = C.friendly },
+    start = { glyph = "!", color = C.gold },
+    free  = { icon = "close", color = { 0.95, 0.42, 0.42, 1 } },
+}
+
+local function paintQuest(e, bag, slot)
+    local state
+    if ns.db.skins.questMark ~= false then state = QN:ForBag(bag, slot) end
+    local look = state and QUEST_LOOK[state]
+    if not look then
+        if e.questFrame then e.questFrame:Hide() end
+        return
+    end
+    if not e.questFrame then
+        local over = e.ilvl:GetParent()
+        local f = CreateFrame("Frame", nil, over)
+        f:SetSize(13, 13)
+        f:SetPoint("TOPRIGHT", -2, -2)
+        f:SetFrameLevel(over:GetFrameLevel() + 1)
+        f.panel = W.Panel(f, C.bg, C.border)
+        f.icon = ns.CK.Icon(f, "check", 9)
+        f.icon:SetPoint("CENTER")
+        f.glyph = W.Text(f, "bold", 10, "", C.gold)
+        f.glyph:SetPoint("CENTER", 0, 0)
+        e.questFrame = f
+    end
+    local f = e.questFrame
+    if look.icon then
+        f.icon:SetTexture("Interface\\AddOns\\ZyborcUI\\Media\\" .. look.icon)
+        f.icon:SetVertexColor(rgba(look.color))
+        f.icon:Show()
+        f.glyph:Hide()
+    else
+        f.glyph:SetText(look.glyph)
+        f.glyph:SetTextColor(rgba(look.color))
+        f.glyph:Show()
+        f.icon:Hide()
+    end
+    f.panel:SetBorderColor(look.color[1], look.color[2], look.color[3], 0.7)
+    f:Show()
+end
+
 function Skins:UpdateBag(frame)
     if not (frame and frame:IsShown()) then return end
     self:UpdateBagButtons(itemsOf(frame))
@@ -708,6 +933,7 @@ function Skins:UpdateBagButtons(list)
             end
             paintItem(e, info and info.quality, info and info.hyperlink)
             pcall(paintOutfit, e, bag, slot)
+            pcall(paintQuest, e, bag, slot)
         end
     end
 end

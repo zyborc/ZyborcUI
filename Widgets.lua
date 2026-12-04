@@ -81,6 +81,45 @@ function W.Tier(classification, isBoss)
 end
 
 -- Symbol der Einstufung setzen (Elite-Drache aus Blizzards Atlas, Boss = Totenkopf); false, wenn nichts passt
+-- Zielmarkierung (1–8) an einer Textur zeigen. In Instanzen ist GetRaidTargetIndex GEHEIM – dann darf Lua
+-- die Zahl weder prüfen noch rechnen, aber an Blizzards Textur-Methoden weiterreichen (SetSpriteSheetCell wie
+-- Blizzards SetRaidTargetIconTexture, sonst Einzeldatei per geheimem Pfad). Welcher Weg griff → global.status.raidIcon.
+local RAID_SHEET = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
+local RAID_FILE = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_"
+local function noteRaid(how)
+    local st = ns.global and ns.global.status
+    if st and st.raidIcon ~= how then st.raidIcon = how end
+end
+function W.SetRaidIcon(tex, unit)
+    local ok, idx = pcall(GetRaidTargetIndex, unit)
+    if not ok then tex:Hide() return false end
+    local secret = isSecret(idx)  -- erst prüfen: auch "== nil" wäre ein verbotener Vergleich
+    if not secret and (type(idx) ~= "number" or idx < 1 or idx > 16) then tex:Hide() return false end
+    tex:SetTexture(RAID_SHEET)
+    if tex.SetSpriteSheetCell and pcall(tex.SetSpriteSheetCell, tex, idx, 4, 4) then
+        noteRaid(secret and "sheet (geheim)" or "sheet")
+        tex:Show()
+        return true
+    end
+    if not secret then
+        local i = idx - 1
+        local x, y = (i % 4) * 0.25, math.floor(i / 4) * 0.25
+        tex:SetTexCoord(x, x + 0.25, y, y + 0.25)
+        noteRaid("texcoord")
+        tex:Show()
+        return true
+    end
+    tex:SetTexCoord(0, 1, 0, 1)
+    if pcall(tex.SetTexture, tex, RAID_FILE .. idx) then
+        noteRaid("datei (geheim)")
+        tex:Show()
+        return true
+    end
+    noteRaid("fehlgeschlagen (geheim)")
+    tex:Hide()
+    return false
+end
+
 function W.SetTierIcon(tex, tier)
     if not tier then tex:Hide() return false end
     if tier.key == "boss" or tier.key == "worldboss" then

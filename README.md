@@ -37,6 +37,14 @@ mode, movable Blizzard windows, grid and snapping, vendor automation, AFK screen
 
 ![Overview](docs/images/overview.jpg)
 
+## Companion: LightStep
+
+ZyborcUI has no rotation helper of its own – that is **[LightStep](https://github.com/zyborc/LightStep)**
+([CurseForge](https://www.curseforge.com/wow/addons/lightstep)), by the same author and built the same way around
+secret values: next spell, action bar glow, a coach after every fight – and for Retribution Paladins the **Echo
+display**, showing your *Unsealed Wrath* copies as an **Ashbringer** banner, arch or one Ashbringer on each side of
+your character, exact even in combat.
+
 ## Install
 
 1. With the **CurseForge app** (game: *World of Warcraft → Forever*), or download the newest
@@ -69,6 +77,9 @@ Installation über den CurseForge-Client (Spiel auf *Forever*) oder die ZIP unte
 [Releases](https://github.com/zyborc/ZyborcUI/releases) nach `…/_forever_/Interface/AddOns/` entpacken.
 Beim ersten Start hilft die Einrichtung. Alles Weitere: **[Anleitung](docs/ANLEITUNG.md)** ·
 **[Alle Einstellungen](docs/OPTIONEN.md)**.
+
+Passend dazu: **[LightStep](https://github.com/zyborc/LightStep)** – Rotationshelfer vom selben Autor, für
+Vergeltungs-Paladine mit Echo-Anzeige (Ashbringer-Banner, -Bogen oder ein Ashbringer links und rechts).
 
 ## Made with Claude Code
 

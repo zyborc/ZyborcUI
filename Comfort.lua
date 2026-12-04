@@ -16,7 +16,9 @@ local CF = ns:RegisterModule("Comfort", {})
 
 ns.CHANGELOG = {
     { "0.21.5", {
+        L["Ziel- und Eigenrahmen zeigen die Zielmarkierung (Totenkopf, Stern …) mittig auf der Oberkante – abschaltbar unter Rahmen."],
         L["Chatfenster: Umgebrochene Meldungen überlappen nicht mehr die nächste Zeile, die Uhrzeit steht in einer eigenen Spalte und der Text bleibt beim Umbruch bündig."],
+        L["Taschen: Quest-Gegenstände zeigen oben rechts, ob eine aktive Quest sie noch braucht (Haken), sie eine Quest starten (!) oder vermutlich weg können (×) – mit Questname im Tooltip."],
     } },
     { "0.21.4", {
         L["Flüsterfenster: Battle.net-Gespräche zeigen nach einem Neustart nicht mehr den Namen eines anderen Freundes, und Antworten gehen sicher an den richtigen (BattleTag statt Sitzungs-Kennung). Ältere Gespräche heißen „Battle.net-Freund (alt)“."],

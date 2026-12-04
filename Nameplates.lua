@@ -437,13 +437,7 @@ function NP:UpdateHighlight(f)
 end
 
 function NP:UpdateRaidIcon(f)
-    local idx = readable(GetRaidTargetIndex, f.unit)
-    if opt().raidIcon and type(idx) == "number" and SetRaidTargetIconTexture then
-        SetRaidTargetIconTexture(f.raidIcon, idx)
-        f.raidIcon:Show()
-    else
-        f.raidIcon:Hide()
-    end
+    if opt().raidIcon then W.SetRaidIcon(f.raidIcon, f.unit) else f.raidIcon:Hide() end
 end
 
 ---------------------------------------------------------------------------

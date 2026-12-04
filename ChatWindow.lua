@@ -526,16 +526,36 @@ end
 
 -- Höhe einer Textzeile. GetStringHeight liefert direkt nach SetText manchmal nur EINE Zeile (Rahmen noch nicht
 -- angeordnet) oder einen geheimen Wert → zusätzlich aus der ungebrochenen Breite schätzen, das Größere zählt.
-local function bodyHeight(b, size, avail)
-    local th = b.text:GetStringHeight()
-    if isSecret(th) or type(th) ~= "number" then th = 0 end
+-- sichtbare Zeichen eines Chat-Texts (Farb-/Link-Codes raus, Symbole ≈ 2 Zeichen, UTF-8 zählt je Zeichen einmal)
+local function visibleLength(s)
+    s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1")
+        :gsub("|T.-|t", "WW"):gsub("|A.-|a", "WW"):gsub("|n", "\n")
+    local _, n = s:gsub("[^\128-\191]", "")
+    return n
+end
+
+-- Im Kampf (Instanz) sind ALLE Textmaße geheim (gemessen 30.11.) → Zeilen aus der Zeichenzahl schätzen,
+-- bewusst etwas großzügig (lieber Luft unten als abgeschnitten). Liefert Höhe und ob sie echt gemessen ist.
+local function estimateHeight(text, size, avail)
+    if not plain(text) or not avail or avail <= 20 then return size + 2, false end
+    local lines = 0
+    for part in (text:gsub("|n", "\n") .. "\n"):gmatch("(.-)\n") do
+        lines = lines + math.max(1, math.ceil(visibleLength(part) * size * 0.56 / avail))
+    end
+    return math.max(1, lines) * (size + 2) - 2, false
+end
+
+local function bodyHeight(b, size, avail, text)
+    local okH, th = pcall(b.text.GetStringHeight, b.text)
     local ok, uw = pcall(b.text.GetUnboundedStringWidth, b.text)
-    if ok and type(uw) == "number" and not isSecret(uw) and avail and avail > 20 then
+    th = okH and K.plainNumber(th) or 0
+    uw = ok and K.plainNumber(uw) or 0
+    if th <= 0 or uw <= 0 then return estimateHeight(text, size, avail) end
+    if avail and avail > 20 then
         local lines = math.max(1, math.ceil(uw / avail))
         th = math.max(th, lines * (size + 2) - 2)
     end
-    if th <= 0 then th = size + 2 end
-    return th
+    return th, true
 end
 
 local function headerFrame(parent)
@@ -554,7 +574,11 @@ local function headerFrame(parent)
     h.tag.text:SetPoint("CENTER", 0, 0)
     function h.tag:SetLabel(t)
         self.text:SetText(t)
-        self:SetWidth(math.max(14, math.ceil(self.text:GetStringWidth()) + 10))
+        -- Textbreite ist im Kampf (Instanz) GEHEIM, gemessen 30.11. → dann aus der Zeichenzahl schätzen (Mono 8 ≈ 5 px)
+        local ok, sw = pcall(self.text.GetStringWidth, self.text)
+        sw = ok and K.plainNumber(sw) or 0
+        if sw <= 0 then sw = #(t or "") * 5 end
+        self:SetWidth(math.max(14, math.ceil(sw) + 10))
     end
     h.tag:SetPoint("LEFT", h.name, "RIGHT", 7, 0)
     h.time = K.Text(h, "mono", 9, KP.faint)
@@ -612,12 +636,8 @@ function CW:Build()
     scroll:EnableMouseWheel(true)
     scroll:SetScript("OnMouseWheel", function(self, delta)
         if IsControlKeyDown() then CW:SetFontSize((opt().fontSize or 13) + delta) return end   -- Strg+Mausrad = Schrift
-        local max = math.max(0, content:GetHeight() - self:GetHeight())
-        local step = IsShiftKeyDown() and 100000 or 40
-        self:SetVerticalScroll(math.min(max, math.max(0, self:GetVerticalScroll() - delta * step)))
-        CW.atBottom = self:GetVerticalScroll() >= max - 4
-        f.newChip:SetShown(not CW.atBottom and CW.pendingNew)
-        if CW.atBottom then CW.pendingNew = false end
+        -- blättert nachrichtenweise (die Anordnung hängt unten fest, siehe LayoutRows)
+        CW:ScrollBy(delta * (IsShiftKeyDown() and 100000 or 3))
     end)
     scroll:SetScript("OnSizeChanged", function() CW:RenderSoon() end)
     f.scroll, f.content = scroll, content
@@ -757,6 +777,7 @@ function CW:SetTab(key)
     if not self:TabById(key) then return end
     self.tab = key
     self.unread[key] = 0
+    self.atBottom = true   -- neuer Reiter zeigt immer die neuesten Nachrichten (auch nach dem Nachmessen)
     self:UpdateRail()
     self:Render()
     self:ScrollToBottom()
@@ -873,13 +894,9 @@ end
 function CW:ScrollToBottom()
     local f = self.frame
     if not f then return end
-    C_Timer.After(0, function()
-        local max = math.max(0, f.content:GetHeight() - f.scroll:GetHeight())
-        f.scroll:SetVerticalScroll(max)
-        CW.atBottom = true
-        CW.pendingNew = false
-        f.newChip:Hide()
-    end)
+    self.atBottom, self.pinMsg, self.pendingNew = true, nil, false
+    f.newChip:Hide()
+    self:LayoutRows()
 end
 
 local pending
@@ -906,38 +923,99 @@ local function displayName(m)
     return n
 end
 
--- Gemessene Höhe je Nachricht (schwach, landet nicht in den SavedVariables). Die Textzeilen werden bei jedem
--- Neuzeichnen reihum wiederverwendet; direkt nach SetText meldet WoW oft noch die Höhe des VORIGEN Textes – darum
--- zählt nur die Messung einen Frame später (trusted), danach bleibt die Höhe fest → kein Überlappen, kein Flackern.
-local heightCache = setmetatable({}, { __mode = "k" })
+-- Abstand ÜBER Zeile i (zur Zeile i-1): Text→Text 4, Text→Kopf 4+6, Kopf→Text 0
+local function gapAbove(f, i)
+    if i <= 1 then return 0 end
+    local prev, r = f.rows[i - 1], f.rows[i]
+    return (prev.fixed and 0 or 4) + (r.gap > 0 and r.gap or 0)
+end
 
--- ordnet Köpfe und Texte untereinander an
-function CW:LayoutRows(trusted)
+local function regionOf(r) return r.fixed and r.obj or r.obj.text end
+
+-- Anordnung wie Blizzards Chat: EINE Zeile (die neueste bzw. beim Hochblättern die gemerkte Nachricht) hängt am
+-- unteren Rand, alles andere hängt per Anker daran – ältere darüber, neuere darunter (abgeschnitten). WoW löst die
+-- Umbrüche beim Zeichnen selbst auf; Lua muss weder Zeilen- noch Gesamthöhe kennen. In Instanzen sind Textmaße
+-- und Positionen GEHEIM (gemessen 30.11.) – jede Rechnung damit schnitt unten ab oder ließ Luft.
+function CW:LayoutRows()
     local f = self.frame
     if not (f and f.rows) then return end
-    local y = 0
-    for i = 1, f.rowCount or 0 do
+    local n = f.rowCount or 0
+    if n == 0 then return end
+    -- welche Zeile unten hängt
+    local p
+    if self.atBottom ~= false or not self.pinMsg then
+        p = n
+    else
+        for i = n, 1, -1 do
+            if not f.rows[i].fixed and f.rows[i].msg == self.pinMsg then p = i break end
+        end
+        if not p then p, self.atBottom, self.pinMsg = n, true, nil end
+    end
+    for i = 1, n do
         local r = f.rows[i]
-        if r.gap > 0 and y > 0 then y = y + r.gap end
         r.obj:ClearAllPoints()
-        r.obj:SetPoint("TOPLEFT", f.content, "TOPLEFT", r.x, -y)
-        r.obj:SetPoint("RIGHT", f.content, "RIGHT", 0, 0)
+        if not r.fixed then r.obj.text:ClearAllPoints() end
+    end
+    local pr = f.rows[p]
+    regionOf(pr):SetPoint("BOTTOMLEFT", f.content, "BOTTOMLEFT", pr.x, 4)
+    for i = p - 1, 1, -1 do   -- ältere nach oben
+        local r, below = f.rows[i], f.rows[i + 1]
+        regionOf(r):SetPoint("BOTTOMLEFT", regionOf(below), "TOPLEFT", r.x - below.x, gapAbove(f, i + 1))
+    end
+    for i = p + 1, n do       -- neuere nach unten (beim Hochblättern unsichtbar)
+        local r, above = f.rows[i], f.rows[i - 1]
+        regionOf(r):SetPoint("TOPLEFT", regionOf(above), "BOTTOMLEFT", r.x - above.x, -gapAbove(f, i))
+    end
+    for i = 1, n do
+        local r = f.rows[i]
         if r.fixed then
-            y = y + r.fixed
+            r.obj:SetPoint("RIGHT", f.content, "RIGHT", 0, 0)
+            r.obj:SetHeight(r.fixed)
         else
-            local c = r.msg and heightCache[r.msg]
-            local th
-            if not trusted and c and c.w == r.avail and c.s == r.size then
-                th = c.h
-            else
-                th = bodyHeight(r.obj, r.size, r.avail)
-                if trusted and r.msg then heightCache[r.msg] = { w = r.avail, s = r.size, h = th } end
-            end
-            r.obj:SetHeight(th + 2)
-            y = y + th + 4
+            -- Rahmen (Klickfläche für Links) folgt dem Text, nicht umgekehrt
+            r.obj:SetPoint("TOPLEFT", r.obj.text, "TOPLEFT", 0, 0)
+            r.obj:SetPoint("BOTTOMRIGHT", r.obj.text, "BOTTOMRIGHT", 0, -2)
         end
     end
-    f.content:SetHeight(math.max(10, y))
+end
+
+-- Mausrad: steps > 0 = ältere Nachrichten. Nach oben nur so weit, bis die älteste Nachricht oben ankommt
+-- (dafür reicht eine Schätzung – liegt sie daneben, bleibt höchstens etwas Luft oder die älteste Zeile knapp verdeckt).
+function CW:ScrollBy(steps)
+    local f = self.frame
+    if not (f and f.rows) or (f.rowCount or 0) == 0 then return end
+    local bodies = {}
+    for i = 1, f.rowCount do
+        if not f.rows[i].fixed then bodies[#bodies + 1] = i end
+    end
+    local cur = #bodies
+    if self.atBottom == false and self.pinMsg then
+        for k = #bodies, 1, -1 do
+            if f.rows[bodies[k]].msg == self.pinMsg then cur = k break end
+        end
+    end
+    -- unterste erlaubte Nachricht beim Hochblättern: ab hier ist das Fenster über ihr (geschätzt) voll
+    local okV, viewH = pcall(f.scroll.GetHeight, f.scroll)
+    viewH = okV and K.plainNumber(viewH) or 0
+    local minK, cum = #bodies, 4
+    for i = 1, f.rowCount do
+        local r = f.rows[i]
+        cum = cum + gapAbove(f, i) + (r.fixed or (bodyHeight(r.obj, r.size, r.avail, r.text)))
+        if not r.fixed and cum >= viewH - 8 then
+            for k = 1, #bodies do
+                if bodies[k] == i then minK = k break end
+            end
+            break
+        end
+    end
+    local new = math.max(math.min(minK, #bodies), math.min(#bodies, cur - steps))
+    if new >= #bodies then
+        self:ScrollToBottom()
+        return
+    end
+    self.atBottom, self.pinMsg = false, f.rows[bodies[new]].msg
+    f.newChip:SetShown(self.pendingNew and true or false)
+    self:LayoutRows()
 end
 
 function CW:Render()
@@ -948,7 +1026,11 @@ function CW:Render()
     local combat = def and def.kind == "combat"
     local width = f.scroll:GetWidth()
     if not width or width < 50 then return end
-    f.content:SetWidth(width)
+    -- Inhalt = sichtbare Fläche; die Zeilen hängen unten daran (kein Bildlauf über die Höhe mehr)
+    local okV, viewH = pcall(f.scroll.GetHeight, f.scroll)
+    viewH = okV and K.plainNumber(viewH) or 0
+    f.content:SetSize(width, math.max(10, viewH))
+    f.scroll:SetVerticalScroll(0)
     local fs = o.fontSize or 13
     local wasBottom = self.atBottom ~= false
     -- Nachrichten des Reiters (neueste zuletzt)
@@ -963,11 +1045,11 @@ function CW:Render()
     end
     local hi, bi, ri = 0, 0, 0
     f.rows = f.rows or {}
-    local function addRow(obj, x, gap, fixed, size, avail, msg)
+    local function addRow(obj, x, gap, fixed, size, avail, msg, text)
         ri = ri + 1
         local r = f.rows[ri] or {}
         f.rows[ri] = r
-        r.obj, r.x, r.gap, r.fixed, r.size, r.avail, r.msg = obj, x, gap, fixed, size, avail, msg
+        r.obj, r.x, r.gap, r.fixed, r.size, r.avail, r.msg, r.text = obj, x, gap, fixed, size, avail, msg, text
     end
     -- Spalte, in der der Nachrichtentext beginnt: mit Symbolen hinter dem Symbol, sonst hinter der Uhrzeit
     local sysSize = math.max(9, fs - 1)
@@ -1017,8 +1099,14 @@ function CW:Render()
         pcall(b.text.SetFont, b.text, T.font.text, size, "")
         b.text:SetWidth(width - x)
         local text = m.text
-        if m.sys and m.sender and (m.typ == "EMOTE" or m.typ == "MONSTER_EMOTE") and plain(text) then
-            text = (Ambiguate and Ambiguate(m.sender, "short") or m.sender) .. " " .. text
+        if m.sys and m.sender and plain(m.sender) and plain(text) then
+            local who = Ambiguate and Ambiguate(m.sender, "short") or m.sender
+            if text:find("%s", 1, true) then
+                -- NPC-/Boss-Emotes: Platzhalter für den Namen ("%s attempts to run away in fear!")
+                text = text:gsub("%%s", (who:gsub("%%", "%%%%")), 1)
+            elseif m.typ == "EMOTE" or m.typ == "MONSTER_EMOTE" then
+                text = who .. " " .. text
+            end
         end
         if ns.Messenger and ns.Messenger.DisplayText then text = ns.Messenger.DisplayText(text) end   -- {Stern} → Symbol
         if not pcall(b.text.SetText, b.text, text) then b.text:SetText("") end
@@ -1034,24 +1122,13 @@ function CW:Render()
         end
         b:SetAlpha(m.old and 0.6 or 1)
         b:Show()
-        addRow(b, x, 0, nil, size, width - x, m)
+        addRow(b, x, 0, nil, size, width - x, m, text)
         prev = m
     end
     for i = hi + 1, #f.headers do f.headers[i]:Hide() end
     for i = bi + 1, #f.bodies do f.bodies[i]:Hide() end
     f.rowCount = ri
     self:LayoutRows()
-    -- Umbrüche stehen erst nach dem Anordnen sicher fest → im nächsten Frame nachmessen
-    local token = {}
-    self.layoutToken = token
-    local function remeasure()
-        if self.layoutToken ~= token or not f:IsShown() then return end
-        local before = f.content:GetHeight()
-        self:LayoutRows(true)
-        if f.content:GetHeight() ~= before and wasBottom then self:ScrollToBottom() end
-    end
-    C_Timer.After(0, remeasure)
-    C_Timer.After(0.3, remeasure)   -- zur Sicherheit, falls die Schrift erst später fertig gesetzt ist
     f.empty:SetText(combat and (not self.combatHooked and L["Blizzards Kampflog wurde nicht gefunden."]
             or self.combatFeedOk == false and L["Forever lässt die Kampfzeilen nicht einschalten – hier erscheinen nur Erfahrung/Ruf."]
             or L["Noch keine Kampflog-Zeilen."])

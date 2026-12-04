@@ -392,6 +392,7 @@ local function frameItems(which)
             L["Im Balken: am besten mit einem Ressourcenbalken ab etwa 10 Pixel Höhe."]),
         header(L["Inhalt"]),
         choice(p .. "portrait", L["Porträt"], PORTRAIT, L["3D-Kopf: animiertes Modell. Bild: klassisches 2D-Porträt. Klasse: Klassensymbol bei Spielern."]),
+        check(p .. "raidIcon", L["Zielmarkierung (Totenkopf usw.)"], L["Mittig auf der Oberkante des Rahmens."]),
     }
     if which == "player" then
         items[#items + 1] = check(p .. "combo", L["Combo-Punkte"], L["Nur für Klassen mit Combo-Punkten (Schurke, Druide in Katzengestalt)."])
@@ -404,6 +405,7 @@ local function frameItems(which)
         items[#items + 1] = header(L["Ziel des Ziels"])
         items[#items + 1] = check(p .. "tot", L["Ziel des Ziels (ToT) über dem Zielrahmen"], L["Ein- und Ausblenden wirkt erst nach dem Kampf."])
         items[#items + 1] = slider(p .. "totWidth", L["Breite"], 80, 240, 5, "%d")
+        items[#items + 1] = check(p .. "totHealth", L["Leben anzeigen"], L["Schmaler Lebensbalken und Prozent – Farbe wie im Zielrahmen. Höhe ändert sich erst nach dem Kampf."])
     end
     return items
 end
@@ -760,6 +762,7 @@ local function buildPages()
                 header(L["Gegenstände"]),
                 check("skins.quality", L["Rand in Qualitätsfarbe"]),
                 check("skins.outfitMark", L["Gegenstände aus Ausrüstungs-Sets markieren"], L["Kleines Set-Symbol unten links am Gegenstand in der Tasche – damit nichts aus Versehen verkauft oder gelöscht wird."]),
+                check("skins.questMark", L["Quest-Gegenstände markieren"], L["Symbol oben rechts: Haken = eine aktive Quest braucht ihn, ! = startet eine Quest, × = keine aktive Quest gefunden (kann vermutlich weg). Dazu eine Zeile im Tooltip."]),
                 check("skins.ilvl", L["Gegenstandsstufe auf Ausrüstung"], L["In Taschen und im Charakterfenster, dazu der Durchschnitt oben rechts."]),
                 note(L["Nur die Optik ändert sich: Benutzen, Verkaufen, Suchen, Tastenbelegung und Abklingzeiten bleiben Blizzards eigene Knöpfe."]),
                 note(L["Fenster werden beim ersten Öffnen eingekleidet. Im Kampf geöffnete Fenster erst nach dem Kampf."]),
@@ -1101,7 +1104,7 @@ end
 ---------------------------------------------------------------------------
 
 local DEPEND_RULES = {
-    castHeight = "castbar", castTime = "castbar", castIcon = "castbar", totWidth = "tot",
+    castHeight = "castbar", castTime = "castbar", castIcon = "castbar", totWidth = "tot", totHealth = "tot",
     debuffSize = "debuffs", debuffMax = "debuffs", dispelOnly = "debuffs", buffMax = "buffs",
     rangeAlpha = "range", executePct = "execute", questProgress = "questIcon", overlapV = "stacking",
     typeSpeed = "typewriter", zoomDistance = "zoom", shoulderOffset = "shoulder", focusStrength = "focusNpc",

@@ -71,6 +71,15 @@ reagent bag included, set items marked so nothing gets sold by accident.
 
 ![Loot and tooltips](https://media.forgecdn.net/attachments/2294/747/zyborcui-7-jpg.jpg)
 
+## Companion: LightStep
+
+ZyborcUI has no rotation helper of its own – that is **[LightStep](https://www.curseforge.com/wow/addons/lightstep)**,
+by the same author and built the same way around WoW Forever's secret values. It shows your next spell, lights up the
+button on your action bar and reviews every fight. For **Retribution Paladins** it adds the **Echo display**: your
+*Unsealed Wrath* copies as an **Ashbringer** banner, an Ashbringer arch or one Ashbringer on each side of your
+character – drawn by Blizzard's own aura display, so the stacks are exact even in combat.
+Both addons work on their own.
+
 ## Quick start
 
 1. Install, start the game – the setup wizard opens.
