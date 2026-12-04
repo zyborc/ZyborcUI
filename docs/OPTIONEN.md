@@ -385,7 +385,10 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 
 - **Pull-Knopf** – Startet Blizzards Countdown für die ganze Gruppe (Anführer/Assistent). Rechtsklick bricht ab. Auch /zyui pull 10
 - **Pull-Sekunden** *(Bereich 3–20)*
-> Versuche und Bestzeiten je Boss merkt sich ZyborcUI für alle Charaktere.
+
+#### Bestzeiten
+
+- *Knöpfe:* `Bestzeiten löschen`
 
 ### Leisten
 
@@ -487,6 +490,8 @@ Diese Seite hat eigene Bedienelemente – erklärt in der [Anleitung](ANLEITUNG.
 - **Gegenstandsstufe anzeigen**
 - **Ziel der Einheit anzeigen**
 - **Zauber- und Gegenstands-ID**
+- **Bestand deiner Charaktere** – Zeigt bei Gegenständen, wie viele deine anderen Charaktere in Taschen, Bank, Post oder angelegt haben. Bank und Post werden beim Öffnen gezählt.
+- *Knöpfe:* `Andere Charaktere vergessen`
 - **Einheiten-Tooltips im Kampf ausblenden**
 - **Schrift größer/kleiner** *(Bereich -2–4)*
 

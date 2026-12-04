@@ -32,33 +32,26 @@ Grundregeln für jedes Modul (gemessen, siehe CLAUDE.md):
 | 0.20 | Neues Einstellungsfenster (ConfigKit), ein runder Stil für alle Fenster, Chat-Reiter-Editor |
 | 0.21.0–0.21.4 | Erste öffentliche Fassung (GitHub + CurseForge 1838048), Questbuch/Weltkarte, Charakter-Reiter, Mouseover nur in Gruppen, Chat-Links über ChatFrameUtil, Battle.net-Flüstern über BattleTag |
 | 0.21.5 (unveröffentlicht) | Zielmarkierung an Ziel-/Eigenrahmen, Leben im ToT-Chip, Quest-Markierung in der Tasche, Chatfenster ohne Textmaße (Instanz), Eingabeverlauf überspringt /tar, /cast … |
-| 0.22.0 (unveröffentlicht) | Begleiter-Rahmen (BossFrames.lua): hängt am Eigenrahmen bis zum Wegziehen, Zufriedenheit (Jäger), Debuffs, optionale Zauberleiste; Blizzards PetFrame ausgeblendet |
+| 0.22.0 (unveröffentlicht) | Begleiter-Rahmen (BossFrames.lua): hängt am Eigenrahmen bis zum Wegziehen, Zufriedenheit (Jäger), Debuffs, optionale Zauberleiste; Bestand je Charakter im Tooltip (Tooltip.lua, global.inventory); andere Addons erkennen (Core.lua ns.CONFLICTS, Info-Seite); Fehlerbericht kopieren; Bestzeiten-Liste |
 
 ## Als Nächstes (Reihenfolge)
 
 1. **0.21.5 und 0.22.0 im Spiel prüfen** (TESTPLAN.md → „Neu in …“), dann Release – nur auf Ansage.
 2. **Gruppen-Tests nachholen**, sobald sich Gelegenheit ergibt: echter Schlachtzug, Dungeonboss mit Boss-Rahmen,
    Plaketten Hinrichten/Zauberleiste im Kampf (TESTPLAN.md → „Braucht Gruppe/Instanz“).
-3. **Gegenstände aller Charaktere** im Tooltip und in der Tasche („Zybobanko: 20 · Zyborc: 3“): Taschen, Bank und
-   Post je Charakter in `global` speichern (beim Schließen bzw. BANKFRAME_CLOSED), Tooltip-Zeile über
-   TooltipDataProcessor. Gold je Charakter gibt es schon (`global.gold`).
-4. **Bank im Abschnitts-Stil** der Tasche (Bags.lua wiederverwenden), danach optional Gildenbank nur einkleiden.
-5. **Andere Addons erkennen** und das jeweilige Modul dann nicht anfassen: Taschen (Baganator, Bagnon, AdiBags),
-   Plaketten (Plater, Kui, TidyPlates), Freundesliste (BetterFriendlist), Tooltips (TipTac), Einheitenrahmen
-   (ElvUI, Shadowed, oUF-Layouts). Chat macht das bereits (Chattynator, Prat, Glass, ElvUI) – gleiche Hilfsfunktion
-   für alle, Hinweis auf der Info-Seite und beim Einrichten.
+3. **Bank im Abschnitts-Stil** der Tasche (Bags.lua wiederverwenden, BankFrame vorher per Bauplan-Dump vermessen),
+   danach optional Gildenbank nur einkleiden. Bewusst erst nach dem Test von 0.22: großer Umbau an Blizzards Bank.
+4. **Liste „andere Addons“ pflegen**, wenn Nutzer Konflikte melden (Core.lua ns.CONFLICTS).
 
 ## Später / Ideen
 
 - **Status je Modul** auf der Info-Seite (was eingekleidet wurde, was scheiterte) statt nur `/zyui status`.
 - **Leistung messen**: Speicher und CPU je Modul im Schlachtzug (`UpdateAddOnMemoryUsage`, Profiler, falls Forever
   ihn erlaubt); Plaketten, Chatfenster und Taschen-Sortierung sind die Kandidaten.
-- **Fehlerprotokoll für Nutzer**: Knopf „Fehlerbericht kopieren“ mit Version, Client, aktiven Modulen und den letzten
-  Fehlern – für GitHub-/CurseForge-Meldungen.
 - **Einrichtungs-Assistent** um Taschen-Abschnitte und Chatfenster ergänzen; „alle Vorschauen an“.
 - **Englische Anleitung** (docs/GUIDE.md) mit Bildern des aktuellen Stands nachziehen, wenn sich die Optik ändert.
 - Gruppenrahmen: bannbare Debuffs hervorheben (Rand in Magie-Farbe), Rollen-Sortierung im Schlachtzug.
-- Kampfleiste: Bestzeiten je Boss als Liste (Daten liegen schon in `global.encounters`).
+- Bestand je Charakter auch in der Taschen-Suche („bei Zybobanko“) und als Liste je Charakter.
 
 ## Offene Mess-Punkte
 

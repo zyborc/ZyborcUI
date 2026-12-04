@@ -385,7 +385,10 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 
 - **Pull button** – Starts Blizzard's countdown for the whole group (leader/assist). Right-click cancels. Also /zyui pull 10
 - **Pull seconds** *(Range 3–20)*
-> ZyborcUI remembers attempts and best times per boss for all characters.
+
+#### Best times
+
+- *Buttons:* `Clear best times`
 
 ### Bars
 
@@ -487,6 +490,8 @@ This page has its own controls – explained in the [guide](GUIDE.md).
 - **Show item level**
 - **Show the unit's target**
 - **Spell and item ID**
+- **Your characters' item counts** – Shows on items how many your other characters have in bags, bank, mail or equipped. Bank and mail are counted when you open them.
+- *Buttons:* `Forget other characters`
 - **Hide unit tooltips in combat**
 - **Font larger/smaller** *(Range -2–4)*
 

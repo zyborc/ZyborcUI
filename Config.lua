@@ -704,7 +704,32 @@ local function buildPages()
                 header(L["Pull"]),
                 check("combat.pullButton", L["Pull-Knopf"], L["Startet Blizzards Countdown für die ganze Gruppe (Anführer/Assistent). Rechtsklick bricht ab. Auch /zyui pull 10"]),
                 slider("combat.pullSeconds", L["Pull-Sekunden"], 3, 20, 1, "%d"),
-                note(L["Versuche und Bestzeiten je Boss merkt sich ZyborcUI für alle Charaktere."]),
+                header(L["Bestzeiten"]),
+                note(function()
+                    local list = {}
+                    for _, e in pairs((ns.global and ns.global.encounters) or {}) do
+                        if type(e) == "table" and e.name then list[#list + 1] = e end
+                    end
+                    if #list == 0 then return L["Versuche und Bestzeiten je Boss merkt sich ZyborcUI für alle Charaktere."] end
+                    table.sort(list, function(a, b) return a.name < b.name end)
+                    local out = {}
+                    for i, e in ipairs(list) do
+                        if i > 25 then
+                            out[#out + 1] = string.format(L["… und %d weitere"], #list - 25)
+                            break
+                        end
+                        local best = type(e.best) == "number" and string.format("%d:%02d", math.floor(e.best / 60), math.floor(e.best % 60)) or "–"
+                        out[#out + 1] = string.format(L["%s – Bestzeit %s · %d Siege · %d Wipes"], e.name, best, e.kills or 0, e.wipes or 0)
+                    end
+                    return table.concat(out, "\n")
+                end),
+                { type = "buttons", buttons = {
+                    { label = L["Bestzeiten löschen"], confirm = true, kind = "dangerGhost", fn = function()
+                        ns.global.encounters = nil
+                        ns:Print(L["Bestzeiten gelöscht."])
+                        if Config.Refresh then Config:Refresh() end
+                    end },
+                } },
             },
         },
         {
@@ -890,6 +915,13 @@ local function buildPages()
                 check("tooltip.itemLevel", L["Gegenstandsstufe anzeigen"]),
                 check("tooltip.target", L["Ziel der Einheit anzeigen"]),
                 check("tooltip.ids", L["Zauber- und Gegenstands-ID"]),
+                check("tooltip.altItems", L["Bestand deiner Charaktere"], L["Zeigt bei Gegenständen, wie viele deine anderen Charaktere in Taschen, Bank, Post oder angelegt haben. Bank und Post werden beim Öffnen gezählt."]),
+                { type = "buttons", buttons = {
+                    { label = L["Andere Charaktere vergessen"], width = 220, fn = function()
+                        local inv = ns.Tooltip and ns.Tooltip.Inventory
+                        if inv then inv:Forget(); ns:Print(L["Gespeicherter Bestand anderer Charaktere gelöscht."]) end
+                    end },
+                } },
                 check("tooltip.hideUnitsInCombat", L["Einheiten-Tooltips im Kampf ausblenden"]),
                 slider("tooltip.fontDelta", L["Schrift größer/kleiner"], -2, 4, 1, "%d"),
                 header(L["Rechtsklick-Menüs"]),
@@ -1507,6 +1539,29 @@ local function buildInfo(page)
         { "/zyui status", L["Version und Probleme beim Anlegen anzeigen"] },
         { "/zyui <" .. L["Begriff"] .. ">", L["Einstellungen durchsuchen, z. B. /zyui farbe"] },
     }))
+    page:Add(Heading(page, L["Andere Addons"]))
+    local conflicts = ns:Conflicts()
+    page:Add(Para(page, function()
+        local list = ns:Conflicts()
+        if #list == 0 then return L["Kein Addon erkannt, das einen ZyborcUI-Bereich ersetzt."] end
+        local out = {}
+        for i, it in ipairs(list) do
+            out[i] = string.format("%s → %s: %s", it.addon, L[it.c.label], it.off and L["ZyborcUI aus"] or L["beide an"])
+        end
+        return table.concat(out, "\n")
+    end, P.dim))
+    if #conflicts > 0 then
+        local btns = {}
+        for _, it in ipairs(conflicts) do
+            local c = it.c
+            btns[#btns + 1] = { label = string.format(L["%s wieder an"], L[c.label]), kind = "ghost", fn = function()
+                ns:EnableConflictArea(c)
+                page:Refresh()
+            end }
+        end
+        page:Add(ButtonRow(page, btns))
+        page:Add(Note(page, L["Läuft ein anderes Addon für denselben Bereich, schaltet ZyborcUI seinen Teil beim ersten Start einmal aus. Beides gleichzeitig kann doppelt zeichnen oder sich stören."]))
+    end
     page:Add(Heading(page, L["Fehlerprotokoll"]))
     page:Add(Para(page, function()
         local errs = ns:ErrorLines()
@@ -1517,10 +1572,8 @@ local function buildInfo(page)
         return table.concat(shown, "\n")
     end, P.dim))
     page:Add(ButtonRow(page, {
-        { label = L["Kopieren"], fn = function()
-            local errs = ns:ErrorLines()
-            local text = "ZyborcUI " .. tostring(ns.VERSION) .. "\n" .. table.concat(errs, "\n")
-            if ns.Menus and ns.Menus.ShowCopy then ns.Menus:ShowCopy(L["Fehlerprotokoll"], text, true) end
+        { label = L["Fehlerbericht kopieren"], fn = function()
+            if ns.Menus and ns.Menus.ShowCopy then ns.Menus:ShowCopy(L["Fehlerbericht"], ns:BugReport(), true) end
         end },
         { label = L["Leeren"], kind = "ghost", fn = function()
             ns.global.errors = nil

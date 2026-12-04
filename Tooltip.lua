@@ -1,6 +1,6 @@
 -- ZyborcUI – Tooltips: flache Fläche mit dünnem Rahmen (Qualitäts-/Klassenfarbe), Noto-Schriften,
 -- flacher Lebensbalken, Position (Blizzard / an der Maus / fester Platz) und Zusatzzeilen:
--- Gegenstandsstufe, Ziel des Spielers, Zauber-/Gegenstands-ID.
+-- Gegenstandsstufe, Ziel des Spielers, Zauber-/Gegenstands-ID, Bestand deiner Charaktere.
 --
 -- Zusatzzeilen über TooltipDataProcessor.AddTooltipPostCall (moderne API). Einheiten-Daten können im
 -- Kampf geheim sein: alles mit pcall + issecretvalue, Geheimes wird ausgelassen.
@@ -145,6 +145,193 @@ local function hasItemLevelLine(tt)
     return false
 end
 
+---------------------------------------------------------------------------
+-- Bestand je Charakter (kontoweit in ns.global.inventory[CharKey]): Taschen, Bank, angelegt, Post.
+-- Gezählt wird außerhalb geheimer Werte; geheime Anzahl = Stelle überspringen, alter Stand bleibt.
+---------------------------------------------------------------------------
+
+local INV = {}
+TT.Inventory = INV
+local BI = Enum and Enum.BagIndex or {}
+local BAGS = { 0, 1, 2, 3, 4, BI.ReagentBag or 5 }
+local BANK = { BI.Bank or -1 }
+for i = 1, 7 do BANK[#BANK + 1] = BI["BankBag_" .. i] or (5 + i) end
+local PLACES = { "bags", "bank", "equip", "mail" }
+local PLACE_LABEL = { bags = "Taschen", bank = "Bank", equip = "angelegt", mail = "Post" }
+
+local function wantInv() return ns.db and ns.db.tooltip and ns.db.tooltip.altItems ~= false end
+
+local function store()
+    if not ns.global then return nil end
+    ns.global.inventory = ns.global.inventory or {}
+    local key = ns.CharKey()
+    local s = ns.global.inventory[key]
+    if not s then
+        s = {}
+        ns.global.inventory[key] = s
+    end
+    local _, class = UnitClass("player")
+    s.class = class
+    s.name = UnitName("player")
+    return s
+end
+
+local function plainCount(v)
+    if isSecret(v) or type(v) ~= "number" then return nil end
+    return v
+end
+
+local function scanBags(list)
+    if not (C_Container and C_Container.GetContainerNumSlots) then return nil end
+    local out = {}
+    for _, bag in ipairs(list) do
+        local okN, n = pcall(C_Container.GetContainerNumSlots, bag)
+        n = okN and plainCount(n) or 0
+        for slot = 1, n do
+            local ok, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
+            if ok and type(info) == "table" then
+                local id, cnt = plainCount(info.itemID), plainCount(info.stackCount)
+                if id == nil and info.itemID ~= nil then return nil end   -- geheim: Stand behalten
+                if id then out[id] = (out[id] or 0) + (cnt or 1) end
+            end
+        end
+    end
+    return out
+end
+
+function INV:ScanBags()
+    if not wantInv() then return end
+    local s = store()
+    local r = s and scanBags(BAGS)
+    if r then s.bags = r; s.t = time() end
+end
+
+function INV:ScanBank()
+    if not wantInv() or not self.bankOpen then return end
+    local s = store()
+    local okN, n = pcall(C_Container.GetContainerNumSlots, BANK[1])
+    if not (okN and plainCount(n) and n > 0) then return end   -- Bank (noch) nicht lesbar
+    local r = s and scanBags(BANK)
+    if r then s.bank = r end
+end
+
+function INV:ScanEquip()
+    if not wantInv() then return end
+    local s = store()
+    if not s then return end
+    local out = {}
+    for slot = 1, 19 do
+        local ok, id = pcall(GetInventoryItemID, "player", slot)
+        id = ok and plainCount(id)
+        if id then out[id] = (out[id] or 0) + 1 end
+    end
+    s.equip = out
+end
+
+function INV:ScanMail()
+    if not wantInv() or not GetInboxNumItems then return end
+    local s = store()
+    if not s then return end
+    local okN, n = pcall(GetInboxNumItems)
+    n = okN and plainCount(n) or 0
+    local out = {}
+    local maxAtt = ATTACHMENTS_MAX_RECEIVE or 16
+    for i = 1, n do
+        for j = 1, maxAtt do
+            local okL, link = pcall(GetInboxItemLink, i, j)
+            if okL and type(link) == "string" and not isSecret(link) then
+                local id = tonumber(link:match("item:(%d+)"))
+                local okI, _, _, _, cnt = pcall(GetInboxItem, i, j)
+                if id then out[id] = (out[id] or 0) + ((okI and plainCount(cnt)) or 1) end
+            end
+        end
+    end
+    s.mail = out
+end
+
+-- Zeilen für den Tooltip: { name, class, total, parts } je Charakter mit Bestand
+function INV:Owners(itemID)
+    local out = {}
+    for key, s in pairs((ns.global and ns.global.inventory) or {}) do
+        local total, parts = 0, {}
+        for _, place in ipairs(PLACES) do
+            local n = s[place] and s[place][itemID]
+            if n and n > 0 then
+                total = total + n
+                parts[#parts + 1] = { place, n }
+            end
+        end
+        if total > 0 then
+            out[#out + 1] = { key = key, name = s.name or key:match("^(.-) %- ") or key, class = s.class, total = total, parts = parts }
+        end
+    end
+    table.sort(out, function(a, b) return a.total > b.total end)
+    return out
+end
+
+function INV:Forget()
+    local keep = ns.global.inventory and ns.global.inventory[ns.CharKey()]
+    ns.global.inventory = { [ns.CharKey()] = keep }
+end
+
+do
+    local ev = CreateFrame("Frame")
+    for _, e in ipairs({ "PLAYER_LOGIN", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "BANKFRAME_OPENED",
+            "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED", "MAIL_INBOX_UPDATE" }) do
+        pcall(ev.RegisterEvent, ev, e)
+    end
+    local pending
+    local function later(fn)
+        if pending then return end
+        pending = true
+        C_Timer.After(0.5, function()
+            pending = false
+            ns:Try("inventory", fn)
+        end)
+    end
+    ev:SetScript("OnEvent", function(_, event)
+        if not wantInv() then return end
+        if event == "PLAYER_LOGIN" then
+            later(function() INV:ScanBags(); INV:ScanEquip() end)
+        elseif event == "BAG_UPDATE_DELAYED" then
+            later(function() INV:ScanBags(); INV:ScanBank() end)
+        elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+            later(function() INV:ScanEquip(); INV:ScanBags() end)
+        elseif event == "BANKFRAME_OPENED" then
+            INV.bankOpen = true
+            C_Timer.After(0.3, function() ns:Try("inventory", function() INV:ScanBank() end) end)
+        elseif event == "BANKFRAME_CLOSED" then
+            -- nicht mehr zählen: beim Schließen ist die Bank evtl. schon leer gemeldet (würde den Stand löschen)
+            INV.bankOpen = false
+        elseif event == "PLAYERBANKSLOTS_CHANGED" then
+            later(function() INV:ScanBank() end)
+        elseif event == "MAIL_INBOX_UPDATE" then
+            later(function() INV:ScanMail() end)
+        end
+    end)
+end
+
+local function addOwners(tt, itemID)
+    local owners = INV:Owners(itemID)
+    if #owners == 0 then return end
+    -- Nur dieser Charakter hat es → nichts Neues
+    if #owners == 1 and owners[1].key == ns.CharKey() then return end
+    tt:AddLine(" ")
+    local sum = 0
+    for _, o in ipairs(owners) do
+        sum = sum + o.total
+        local cc = o.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[o.class]
+        local detail = {}
+        for _, p in ipairs(o.parts) do detail[#detail + 1] = L[PLACE_LABEL[p[1]]] .. " " .. p[2] end
+        local r, g, b = 0.85, 0.87, 0.9
+        if cc then r, g, b = cc.r, cc.g, cc.b end
+        tt:AddDoubleLine(o.name, o.total .. "  |cff8a93a6(" .. table.concat(detail, ", ") .. ")|r", r, g, b, 0.95, 0.95, 0.95)
+    end
+    if #owners > 1 then
+        tt:AddDoubleLine(L["Gesamt"], tostring(sum), C.gold[1], C.gold[2], C.gold[3], C.gold[1], C.gold[2], C.gold[3])
+    end
+end
+
 local function onItem(tt, data)
     if not ns:ModuleEnabled(TT) or tt:IsForbidden() then return end
     local o = opt()
@@ -193,6 +380,9 @@ local function onItem(tt, data)
             tt:AddLine(rec and rec.turnedIn and L["Quest schon abgeschlossen – kann weg"]
                 or L["Keine aktive Quest braucht das – kann vermutlich weg"], 0.95, 0.42, 0.42)
         end
+    end
+    if o.altItems ~= false and data and type(data.id) == "number" and not isSecret(data.id) then
+        addOwners(tt, data.id)
     end
     if o.ids and data and type(data.id) == "number" and not isSecret(data.id) then
         tt:AddLine("ID " .. data.id, rgba(C.textDim))

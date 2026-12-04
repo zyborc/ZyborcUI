@@ -36,6 +36,19 @@ Rückmeldung je Punkt: **ok** / **Fehler (Text oder Screenshot)**; danach werte 
       wieder da, auch wenn Blizzards Eigenrahmen ausgeblendet ist.
 - [ ] Hexer: „Zauberleiste“ an → Zauber des Wichtels unter dem Rahmen.
 
+## Neu in 0.22.0 – weitere Punkte (/reload reicht)
+- [ ] Bestand je Charakter: mit Zybobanko Bank und Post öffnen, Taschen ansehen; dann mit Zyborc über einen Gegenstand
+      fahren, den Zybobanko hat → Zeile „Zybobanko 20 (Bank 15, Taschen 5)“ in Klassenfarbe, bei mehreren „Gesamt“.
+      Hat nur der aktuelle Charakter ihn → keine Zeile. Tooltips & Menüs → „Bestand deiner Charaktere“ aus → weg.
+- [ ] Info → „Andere Addons“: „Kein Addon erkannt …“ (bei deinen Addons ist keins auf der Liste). Optional: Baganator
+      kurz laden → beim Login Meldung im Chat, Taschen-Sortierung aus, Knopf „Taschen wieder an“ schaltet sie zurück.
+- [ ] Info → „Fehlerbericht kopieren“: Fenster mit Version, Client, Klasse, „Module aus“, „Andere Addons“, Fehlern.
+- [ ] Kampfleiste → „Bestzeiten“: Liste deiner Bosse mit Bestzeit/Siegen/Wipes; „Bestzeiten löschen“ (zweimal klicken).
+
+## LightStep 0.21.0 (/reload reicht)
+- [ ] `/lstep report`: Fenster mit Bericht, Text markiert, Strg+C kopiert, Esc schließt. Im Kampf auch fehlerfrei.
+- [ ] `/lstep state` gibt wie vorher den Zustand im Chat aus.
+
 ## Kurzcheck vor jedem Release (~10 Minuten)
 - [ ] Login ohne Lua-Fehler, „Was ist neu“ zeigt die neue Version.
 - [ ] Eigen-/Zielrahmen, Zauberleiste des Ziels, Auren am Ziel – im Kampf.

@@ -59,6 +59,7 @@ end
 
 local DEFAULTS = {
     locked = true,
+    conflictSeen = {},        -- "bereich:Addon" = true: Ersatz-Addon schon einmal erkannt (Bereich nur dann ausgeschaltet)
     scale = 1,
     hideBlizzard = true,
     accent = "gold",          -- Akzentfarbe: gold, blue, violet, green, red, class
@@ -116,7 +117,7 @@ local DEFAULTS = {
         combatCollapse = true, quietStrangers = false, collapsed = false },
     -- Tooltips: anchor = default (Blizzard), mouse, fixed (eigener Platz, verschiebbar)
     tooltip = { anchor = "default", qualityBorder = true, classBorder = true, itemLevel = true, target = true, ids = false,
-        hideUnitsInCombat = false, fontDelta = 0 },
+        hideUnitsInCombat = false, fontDelta = 0, altItems = true },
     -- Zusätze im Rechtsklick-Menü
     menus = { copyName = true, guildInvite = true, who = true, addFriend = true },
     infobar = { width = 620, height = 22, fontSize = 11, background = true, clock24 = true,
@@ -527,6 +528,116 @@ function ns:AfterCombat(key, fn)
 end
 
 ---------------------------------------------------------------------------
+---------------------------------------------------------------------------
+-- Andere Addons erkennen: Ersetzt ein geladenes Addon einen ZyborcUI-Bereich (Taschen, Plaketten …), wird der
+-- Bereich beim ERSTEN Erkennen je Profil ausgeschaltet und im Chat gemeldet. Schaltet der Nutzer ihn danach
+-- wieder an, bleibt das so (conflictSeen merkt sich die Kombination). Der Chat prüft seine Ersatz-Addons selbst
+-- (Chat.lua, bleibt bei jedem Start draußen).
+---------------------------------------------------------------------------
+
+ns.CONFLICTS = {
+    { id = "bags", label = "Taschen", page = "bagsort", paths = { "bagsort.enabled", "skins.bags" },
+        addons = { "Baganator", "Bagnon", "AdiBags", "ArkInventory", "BetterBags", "Combuctor", "LiteBag", "ElvUI" } },
+    { id = "nameplates", label = "Namensplaketten", page = "nameplates", paths = { "modules.nameplates" },
+        addons = { "Plater", "Platynator", "Kui_Nameplates", "TidyPlates_ThreatPlates", "TidyPlates", "NeatPlates", "ElvUI" } },
+    { id = "unitframes", label = "Eigen-/Zielrahmen", page = "player", paths = { "modules.unitframes", "modules.auras" },
+        addons = { "ShadowedUnitFrames", "PitBull4", "UnhaltedUnitFrames", "ElvUI" } },
+    { id = "groups", label = "Gruppe & Schlachtzug", page = "group", paths = { "modules.group", "modules.raid" },
+        addons = { "Grid2", "VuhDo", "Cell", "HealBot", "ElvUI" } },
+    { id = "tooltip", label = "Tooltips", page = "tooltips", paths = { "modules.tooltip" },
+        addons = { "TipTac", "TinyTooltip", "ElvUI" } },
+    { id = "actionbars", label = "Aktionsleisten", page = "bars", paths = { "skins.actionbars" },
+        addons = { "Bartender4", "Dominos", "ElvUI" } },
+    { id = "minimap", label = "Minikarte", page = "mapchat", paths = { "modules.minimap" },
+        addons = { "SexyMap", "BasicMinimap", "ElvUI" } },
+    { id = "dialogue", label = "Dialog-Modus", page = "dialogue", paths = { "modules.dialogue" },
+        addons = { "DialogueUI", "Immersion" } },
+    { id = "friends", label = "Freundesliste", page = "windows", paths = { "skins.social" },
+        addons = { "BetterFriendlist" } },
+}
+
+local function addonLoaded(name)
+    if not (C_AddOns and C_AddOns.IsAddOnLoaded) then return false end
+    local ok, loaded = pcall(C_AddOns.IsAddOnLoaded, name)
+    return ok and loaded and true or false
+end
+
+-- Liefert { { c = Eintrag, addon = Name, off = true/false } } für alle erkannten Ersatz-Addons
+function ns:Conflicts()
+    local out = {}
+    for _, c in ipairs(self.CONFLICTS) do
+        for _, name in ipairs(c.addons) do
+            if addonLoaded(name) then
+                local off = true
+                for _, path in ipairs(c.paths) do
+                    if self.GetPath(self.db, path) ~= false then off = false end
+                end
+                out[#out + 1] = { c = c, addon = name, off = off }
+                break
+            end
+        end
+    end
+    return out
+end
+
+-- Beim Login vor Init: neue Kombinationen ausschalten und melden
+function ns:CheckConflicts()
+    self.db.conflictSeen = type(self.db.conflictSeen) == "table" and self.db.conflictSeen or {}
+    for _, it in ipairs(self:Conflicts()) do
+        local key = it.c.id .. ":" .. it.addon
+        if not self.db.conflictSeen[key] then
+            self.db.conflictSeen[key] = true
+            for _, path in ipairs(it.c.paths) do self.SetPath(self.db, path, false) end
+            self:Print(string.format(L["%s erkannt – ZyborcUI-Bereich „%s“ ausgeschaltet. Wieder an: /zyui → Info → Andere Addons."],
+                it.addon, L[it.c.label]))
+        end
+    end
+end
+
+-- Bereich nach einem erkannten Ersatz-Addon wieder einschalten (Info-Seite)
+function ns:EnableConflictArea(c)
+    if InCombatLockdown() then self:Print(L["Im Kampf nicht möglich."]) return end
+    local reload = false
+    for _, path in ipairs(c.paths) do
+        local toggle = path:match("^modules%.(.+)$")
+        if toggle then
+            if not self:SetModuleEnabled(toggle, true) then reload = true end
+        else
+            self.SetPath(self.db, path, true)
+        end
+    end
+    self:ApplySettings()
+    self:Print(string.format(L["„%s“ wieder eingeschaltet."], L[c.label]) .. (reload and (" " .. L["Wirkt nach /reload."]) or ""))
+end
+
+-- Fehlerbericht für GitHub/CurseForge: Version, Client, Klasse, ausgeschaltete Module, andere Addons, Fehler
+function ns:BugReport()
+    local lines = {}
+    local function add(s) lines[#lines + 1] = s end
+    local okB, ver, build, _, iface = pcall(GetBuildInfo)
+    add("ZyborcUI " .. tostring(self.VERSION))
+    if okB then add(string.format("Client %s (%s), Interface %s, %s", tostring(ver), tostring(build), tostring(iface),
+        tostring(GetLocale and GetLocale() or "?"))) end
+    local _, class = UnitClass("player")
+    add(string.format("%s, Stufe %s", tostring(class), tostring(UnitLevel("player"))))
+    local offMods = {}
+    for k, v in pairs(self.db.modules or {}) do if v == false then offMods[#offMods + 1] = k end end
+    table.sort(offMods)
+    add("Module aus: " .. (#offMods > 0 and table.concat(offMods, ", ") or "-"))
+    local conf = {}
+    for _, it in ipairs(self:Conflicts()) do conf[#conf + 1] = it.addon .. " (" .. it.c.id .. (it.off and ", aus" or ", an") .. ")" end
+    if self.Chat and self.Chat.Replacement then
+        local rep = self.Chat:Replacement()
+        if rep then conf[#conf + 1] = rep .. " (chat)" end
+    end
+    add("Andere Addons: " .. (#conf > 0 and table.concat(conf, ", ") or "-"))
+    local errs = self:ErrorLines()
+    add("")
+    add(#errs > 0 and "Fehler:" or "Keine Fehler aufgezeichnet.")
+    for _, e in ipairs(errs) do add(e) end
+    return table.concat(lines, "\n")
+end
+
 -- Module: bekommen nach PLAYER_LOGIN ein :Init() und bei Sperrwechsel :OnLockChanged()
 ---------------------------------------------------------------------------
 
@@ -1239,6 +1350,7 @@ ev:SetScript("OnEvent", function(_, event, arg1)
         hookEditMode()
     elseif event == "PLAYER_LOGIN" then
         hookEditMode()
+        ns:Try("conflicts", ns.CheckConflicts, ns)
         for _, mod in ipairs(ns.modules) do
             if ns:ModuleEnabled(mod) then mod.initialized = true end
         end
