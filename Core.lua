@@ -126,7 +126,7 @@ local DEFAULTS = {
         tiles = { gold = true, durability = true, bags = true, xp = true, friends = true, guild = true, perf = true, clock = true } },
     auto = { sellJunk = false, repair = false, guildRepair = true, fastLoot = false, afk = false },
     grid = { show = true, size = 32, snap = false },
-    comfort = { minimapButton = true, moveWindows = true, mouseoverGroupOnly = false },
+    comfort = { minimapButton = true, moveWindows = true, mouseoverGroupOnly = false, navPoint = true },
     winpos = {},     -- verschobene Blizzard-Fenster: [Name] = { Punkt, RelPunkt, x, y } (Comfort.lua)
     -- Klick-Zauber: Belegungen liegen in clicks.bindings (nicht in den Standardwerten: Liste)
     clicks = { unitframes = true },

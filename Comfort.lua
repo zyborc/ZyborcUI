@@ -24,6 +24,7 @@ ns.CHANGELOG = {
         L["Infoleiste: Erfahrung pro Stunde mit Zeit bis zum Stufenaufstieg (Klick beginnt neu). Kampfleiste: Vergleich mit der Bestzeit während des Bosskampfs. Flugleiste: Ankunftszeit."],
         L["Gruppe & Schlachtzug: Zielmarkierungen und Bereitschaftscheck auf den Rahmen. Chat: dein Name wird hervorgehoben, wenn dich jemand nennt (Ton optional). Begleiter: Warnung, wenn er unglücklich wird."],
         L["Info: Zustand der Module und Speicher von ZyborcUI. Einrichtung: neuer Schritt „Taschen & Chat“, Begleiter-Rahmen bei den Rahmen."],
+        L["Komfort: Navigationspunkt – Blizzards Wegpunkt in der Spielwelt (verfolgte Quest, Kartenmarkierung) ist wieder sichtbar; Forever blendete ihn unsichtbar."],
     } },
     { "0.21.5", {
         L["Ziel- und Eigenrahmen zeigen die Zielmarkierung (Totenkopf, Stern …) mittig auf der Oberkante – abschaltbar unter Rahmen."],
@@ -581,6 +582,35 @@ function CF:UpdateMouseoverCast()
     end)
 end
 
+---------------------------------------------------------------------------
+-- Navigationspunkt (Blizzards SuperTrackedFrame, Blizzard_QuestNavigation). Forever legt den Rahmen an und liefert
+-- Position/Entfernung, meldet den Zustand aber immer als Invalid → Blizzards Mixin blendet ihn auf Alpha 0
+-- (gemessen 04.12.; CVar showInGameNavigation fehlt in Forever). Die öffentliche Mixin-Methode
+-- SetTargetAlphaForState gibt Invalid eine sichtbare Deckkraft; ohne gültige Bildschirmposition bleibt er trotzdem 0.
+-- Blizzard liest den Wert erst am Ende seines OnUpdate (UpdateAlpha) – Entfernung/Position laufen davor sauber.
+---------------------------------------------------------------------------
+
+function CF:UpdateNavPoint()
+    local f = SuperTrackedFrame
+    if not (f and f.SetTargetAlphaForState) then
+        if not self.navWait and EventUtil and EventUtil.ContinueOnAddOnLoaded then
+            self.navWait = true
+            EventUtil.ContinueOnAddOnLoaded("Blizzard_QuestNavigation", function() CF:UpdateNavPoint() end)
+        end
+        return
+    end
+    local invalid = Enum.NavigationState and Enum.NavigationState.Invalid or 0
+    local on = ns.db.comfort.navPoint ~= false
+    if on then
+        ns:Try("comfort.navPoint", f.SetTargetAlphaForState, f, invalid, 1)
+        self.navSet = true
+    elseif self.navSet then
+        -- nur zurücksetzen, wenn wir es gesetzt haben (Blizzard-Standard für Invalid = 0)
+        ns:Try("comfort.navPoint", f.SetTargetAlphaForState, f, invalid, 0)
+        self.navSet = nil
+    end
+end
+
 function CF:Init()
     if not self.ev then
         local ev = CreateFrame("Frame")
@@ -625,4 +655,5 @@ function CF:ApplySettings()
     self:MinimapButton()
     self:ShowGrid(not ns:Locked())
     self:UpdateMouseoverCast()
+    self:UpdateNavPoint()
 end

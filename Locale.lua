@@ -1180,6 +1180,9 @@ for key, text in pairs({
     ["Infoleiste: Erfahrung pro Stunde mit Zeit bis zum Stufenaufstieg (Klick beginnt neu). Kampfleiste: Vergleich mit der Bestzeit während des Bosskampfs. Flugleiste: Ankunftszeit."] = "Info bar: experience per hour with time to level (click restarts). Combat bar: comparison with your best time during a boss fight. Flight bar: arrival time.",
     ["Gruppe & Schlachtzug: Zielmarkierungen und Bereitschaftscheck auf den Rahmen. Chat: dein Name wird hervorgehoben, wenn dich jemand nennt (Ton optional). Begleiter: Warnung, wenn er unglücklich wird."] = "Group & raid: raid markers and ready check on the frames. Chat: your name is highlighted when someone mentions you (optional sound). Pet: warning when it becomes unhappy.",
     ["Info: Zustand der Module und Speicher von ZyborcUI. Einrichtung: neuer Schritt „Taschen & Chat“, Begleiter-Rahmen bei den Rahmen."] = "Info: module status and ZyborcUI memory. Setup: new step \"Bags & chat\", pet frame under frames.",
+    ["Komfort: Navigationspunkt – Blizzards Wegpunkt in der Spielwelt (verfolgte Quest, Kartenmarkierung) ist wieder sichtbar; Forever blendete ihn unsichtbar."] = "Comfort: navigation point – Blizzard's in-world waypoint (tracked quest, map pin) is visible again; Forever kept it invisible.",
+    ["Navigationspunkt anzeigen"] = "Show navigation point",
+    ["Blizzards Wegpunkt in der Spielwelt für die verfolgte Quest oder Kartenmarkierung, mit Entfernung; außerhalb des Bildes als Pfeil am Rand. Forever blendet ihn sonst unsichtbar."] = "Blizzard's in-world waypoint for the tracked quest or map pin, with distance; off-screen as an arrow at the edge. Forever otherwise keeps it invisible.",
 }) do
     rawset(L, key, text)
 end
